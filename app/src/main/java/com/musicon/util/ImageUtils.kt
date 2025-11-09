@@ -1,0 +1,139 @@
+package com.musicon.util
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+
+object ImageUtils {
+    private const val MAX_IMAGE_SIZE_MB = 2
+    private const val MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
+    private const val INITIAL_QUALITY = 90
+    private const val MIN_QUALITY = 50
+
+    /**
+     * Uri에서 이미지를 읽어 ByteArray로 변환
+     * 자동으로 회전 보정 및 압축 적용
+     */
+    fun uriToByteArray(context: Context, uri: Uri): ByteArray? {
+        return try {
+            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+            val bitmap = BitmapFactory.decodeStream(inputStream)
+            inputStream.close()
+
+            // EXIF 회전 정보 읽기
+            val rotatedBitmap = handleExifRotation(context, uri, bitmap)
+
+            // 압축
+            compressBitmap(rotatedBitmap)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /**
+     * ByteArray를 Bitmap으로 변환
+     */
+    fun byteArrayToBitmap(byteArray: ByteArray): Bitmap? {
+        return try {
+            BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /**
+     * Bitmap을 압축하여 ByteArray로 변환
+     * 최대 크기를 초과하면 품질을 낮춰 재압축
+     */
+    private fun compressBitmap(bitmap: Bitmap): ByteArray {
+        var quality = INITIAL_QUALITY
+        var byteArray: ByteArray
+
+        do {
+            val outputStream = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, outputStream)
+            byteArray = outputStream.toByteArray()
+            outputStream.close()
+
+            if (byteArray.size <= MAX_IMAGE_SIZE_BYTES || quality <= MIN_QUALITY) {
+                break
+            }
+
+            quality -= 10
+        } while (byteArray.size > MAX_IMAGE_SIZE_BYTES)
+
+        return byteArray
+    }
+
+    /**
+     * EXIF 정보를 읽어 이미지 회전 보정
+     */
+    private fun handleExifRotation(context: Context, uri: Uri, bitmap: Bitmap): Bitmap {
+        return try {
+            val inputStream: InputStream = context.contentResolver.openInputStream(uri) ?: return bitmap
+            val exif = ExifInterface(inputStream)
+            inputStream.close()
+
+            val orientation = exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> rotateBitmap(bitmap, 90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> rotateBitmap(bitmap, 180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> rotateBitmap(bitmap, 270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> flipBitmap(bitmap, horizontal = true, vertical = false)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> flipBitmap(bitmap, horizontal = false, vertical = true)
+                else -> bitmap
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            bitmap
+        }
+    }
+
+    /**
+     * Bitmap 회전
+     */
+    private fun rotateBitmap(bitmap: Bitmap, degrees: Float): Bitmap {
+        val matrix = Matrix().apply { postRotate(degrees) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
+
+    /**
+     * Bitmap 뒤집기
+     */
+    private fun flipBitmap(bitmap: Bitmap, horizontal: Boolean, vertical: Boolean): Bitmap {
+        val matrix = Matrix().apply {
+            postScale(
+                if (horizontal) -1f else 1f,
+                if (vertical) -1f else 1f,
+                bitmap.width / 2f,
+                bitmap.height / 2f
+            )
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
+
+    /**
+     * 이미지 크기 체크 (MB)
+     */
+    fun getImageSizeMB(byteArray: ByteArray): Double {
+        return byteArray.size / (1024.0 * 1024.0)
+    }
+
+    /**
+     * 이미지가 최대 크기를 초과하는지 확인
+     */
+    fun isImageTooLarge(byteArray: ByteArray): Boolean {
+        return byteArray.size > MAX_IMAGE_SIZE_BYTES
+    }
+}
