@@ -63,7 +63,9 @@ private fun BottomNavigationLayout(
         bottomBar = {
             if (!shouldHideBottomBar) {
                 NavigationBar(
-                    windowInsets = WindowInsets(0.dp)
+                    windowInsets = WindowInsets(0.dp),
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                    tonalElevation = 3.dp
                 ) {
                     NavigationDestinations.forEach { destination ->
                         NavigationBarItem(
@@ -109,7 +111,8 @@ private fun NavigationRailLayout(
             // Left: Navigation Rail
             NavigationRail(
                 modifier = Modifier.fillMaxHeight(),
-                windowInsets = WindowInsets(0.dp)
+                windowInsets = WindowInsets(0.dp),
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
             ) {
                 Spacer(Modifier.height(16.dp))
 
