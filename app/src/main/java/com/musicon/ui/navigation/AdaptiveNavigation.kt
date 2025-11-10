@@ -1,5 +1,6 @@
 package com.musicon.ui.navigation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -58,6 +59,14 @@ private fun BottomNavigationLayout(
 ) {
     // 악보보기 모드에서는 하단 탭바를 숨김
     val shouldHideBottomBar = currentRoute.contains("/sheet-music/")
+    val isDarkTheme = isSystemInDarkTheme()
+
+    // 다크모드 대응 배경색
+    val navBarColor = if (isDarkTheme) {
+        Color(0xFF1C1B1F).copy(alpha = 0.85f)  // Material 3 dark surface
+    } else {
+        Color.White.copy(alpha = 0.85f)
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
@@ -65,7 +74,7 @@ private fun BottomNavigationLayout(
             if (!shouldHideBottomBar) {
                 NavigationBar(
                     windowInsets = WindowInsets(0.dp),
-                    containerColor = Color.White.copy(alpha = 0.85f),
+                    containerColor = navBarColor,
                     tonalElevation = 0.dp
                 ) {
                     NavigationDestinations.forEach { destination ->
@@ -100,6 +109,14 @@ private fun NavigationRailLayout(
 ) {
     // 악보보기 모드에서는 네비게이션 레일을 숨김
     val shouldHideNavigationRail = currentRoute.contains("/sheet-music/")
+    val isDarkTheme = isSystemInDarkTheme()
+
+    // 다크모드 대응 배경색
+    val navRailColor = if (isDarkTheme) {
+        Color(0xFF1C1B1F).copy(alpha = 0.85f)  // Material 3 dark surface
+    } else {
+        Color.White.copy(alpha = 0.85f)
+    }
 
     if (shouldHideNavigationRail) {
         // 악보보기 모드: 네비게이션 없이 전체 화면
@@ -113,7 +130,7 @@ private fun NavigationRailLayout(
             NavigationRail(
                 modifier = Modifier.fillMaxHeight(),
                 windowInsets = WindowInsets(0.dp),
-                containerColor = Color.White.copy(alpha = 0.85f)
+                containerColor = navRailColor
             ) {
                 Spacer(Modifier.height(16.dp))
 
