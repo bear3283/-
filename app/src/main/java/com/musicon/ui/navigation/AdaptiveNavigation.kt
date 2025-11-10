@@ -59,9 +59,12 @@ private fun BottomNavigationLayout(
     val shouldHideBottomBar = currentRoute.contains("/sheet-music/")
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0.dp),
         bottomBar = {
             if (!shouldHideBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    windowInsets = WindowInsets(0.dp)
+                ) {
                     NavigationDestinations.forEach { destination ->
                         NavigationBarItem(
                             selected = currentRoute.startsWith(destination.route),
@@ -105,7 +108,8 @@ private fun NavigationRailLayout(
         Row(modifier = Modifier.fillMaxSize()) {
             // Left: Navigation Rail
             NavigationRail(
-                modifier = Modifier.fillMaxHeight()
+                modifier = Modifier.fillMaxHeight(),
+                windowInsets = WindowInsets(0.dp)
             ) {
                 Spacer(Modifier.height(16.dp))
 
