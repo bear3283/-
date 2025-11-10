@@ -44,7 +44,7 @@ fun SetlistSongDetailCard(
                     .padding(Spacing.lg),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                // Song Number, Title, and Edit Button
+                // Song Number, Title, Info, and Edit Button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -68,6 +68,26 @@ fun SetlistSongDetailCard(
                         modifier = Modifier.weight(1f)
                     )
 
+                    // Song Info (Key, Tempo, Time Signature)
+                    item.key?.let { key ->
+                        Badge(
+                            text = key,
+                            textStyle = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    item.tempo?.let { tempo ->
+                        Badge(
+                            text = "♩ = $tempo",
+                            textStyle = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    item.timeSignature?.let { ts ->
+                        Badge(
+                            text = ts,
+                            textStyle = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
                     if (onEditClick != null) {
                         IconButton(
                             onClick = onEditClick,
@@ -83,31 +103,6 @@ fun SetlistSongDetailCard(
                 }
 
                 Divider()
-
-                // Song Info (Key, Tempo, Time Signature)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                ) {
-                    item.key?.let { key ->
-                        Badge(
-                            text = key,
-                            textStyle = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                    item.tempo?.let { tempo ->
-                        Badge(
-                            text = "♩ = $tempo",
-                            textStyle = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                    item.timeSignature?.let { ts ->
-                        Badge(
-                            text = ts,
-                            textStyle = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
 
                 // Song Structure
                 if (item.sections.isNotEmpty()) {

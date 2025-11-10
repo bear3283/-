@@ -39,6 +39,7 @@ fun AddEditSetlistScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var showAddSongSheet by remember { mutableStateOf(false) }
     var selectedSongIds by remember { mutableStateOf(listOf<UUID>()) }  // Set에서 List로 변경하여 순서 유지
+    var newSetlistSongs by remember { mutableStateOf(listOf<UUID>()) }  // 새 콘티용 곡 목록
 
     var titleError by remember { mutableStateOf<String?>(null) }
 
@@ -80,11 +81,26 @@ fun AddEditSetlistScreen(
                 performanceDate = performanceDate
             )
         } else {
-            Setlist(
+            // 새 콘티 생성 시 선택한 곡들을 포함
+            val newSetlist = Setlist(
                 title = title,
                 notes = notes.ifBlank { null },
                 performanceDate = performanceDate
             )
+
+            if (newSetlistSongs.isNotEmpty()) {
+                val selectedSongs = addSongUiState.availableSongs.filter { it.id in newSetlistSongs }
+                val items = selectedSongs.mapIndexed { index, song ->
+                    SetlistItem.fromSong(
+                        song = song,
+                        setlistId = newSetlist.id,
+                        order = index
+                    )
+                }
+                newSetlist.copy(items = items)
+            } else {
+                newSetlist
+            }
         }
 
         viewModel.saveSetlist(setlist, isEditMode)
@@ -92,50 +108,47 @@ fun AddEditSetlistScreen(
     }
 
     fun addSelectedSongsToSetlist() {
-        val currentSetlist = detailUiState.setlist
-
-        // Debug logging
-        println("DEBUG: addSelectedSongsToSetlist called")
-        println("DEBUG: currentSetlist = $currentSetlist")
-        println("DEBUG: selectedSongIds = $selectedSongIds")
-        println("DEBUG: availableSongs count = ${addSongUiState.availableSongs.size}")
-
-        if (currentSetlist == null) {
-            println("DEBUG: currentSetlist is null, returning")
-            Toast.makeText(context, "콘티 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
         if (selectedSongIds.isEmpty()) {
             Toast.makeText(context, "곡을 선택해주세요", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val selectedSongs = addSongUiState.availableSongs.filter { it.id in selectedSongIds }
-        println("DEBUG: selectedSongs count = ${selectedSongs.size}")
+        if (isEditMode) {
+            // 편집 모드: 기존 콘티에 곡 추가
+            val currentSetlist = detailUiState.setlist
 
-        if (selectedSongs.isEmpty()) {
-            Toast.makeText(context, "선택한 곡을 찾을 수 없습니다", Toast.LENGTH_SHORT).show()
-            return
-        }
+            if (currentSetlist == null) {
+                Toast.makeText(context, "콘티 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.", Toast.LENGTH_SHORT).show()
+                return
+            }
 
-        val newItems = selectedSongs.mapIndexed { index, song ->
-            println("DEBUG: Creating SetlistItem from song: ${song.title}, sections: ${song.sections.size}")
-            SetlistItem.fromSong(
-                song = song,
-                setlistId = currentSetlist.id,
-                order = currentSetlist.items.size + index
+            val selectedSongs = addSongUiState.availableSongs.filter { it.id in selectedSongIds }
+
+            if (selectedSongs.isEmpty()) {
+                Toast.makeText(context, "선택한 곡을 찾을 수 없습니다", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            val newItems = selectedSongs.mapIndexed { index, song ->
+                SetlistItem.fromSong(
+                    song = song,
+                    setlistId = currentSetlist.id,
+                    order = currentSetlist.items.size + index
+                )
+            }
+
+            val updatedSetlist = currentSetlist.copy(
+                items = currentSetlist.items + newItems
             )
+
+            Toast.makeText(context, "${selectedSongs.size}개 곡 추가됨", Toast.LENGTH_SHORT).show()
+            viewModel.saveSetlist(updatedSetlist, isUpdate = true)
+        } else {
+            // 새 콘티 생성 모드: 선택한 곡을 newSetlistSongs에 추가
+            newSetlistSongs = newSetlistSongs + selectedSongIds
+            Toast.makeText(context, "${selectedSongIds.size}개 곡 추가됨", Toast.LENGTH_SHORT).show()
         }
-        println("DEBUG: newItems count = ${newItems.size}")
 
-        val updatedSetlist = currentSetlist.copy(
-            items = currentSetlist.items + newItems
-        )
-        println("DEBUG: updatedSetlist items count = ${updatedSetlist.items.size}")
-
-        Toast.makeText(context, "${selectedSongs.size}개 곡 추가 중...", Toast.LENGTH_SHORT).show()
-        viewModel.saveSetlist(updatedSetlist, isUpdate = true)
         selectedSongIds = emptyList()
         showAddSongSheet = false
     }
@@ -251,12 +264,8 @@ fun AddEditSetlistScreen(
                     )
                     TextButton(
                         onClick = {
-                            println("DEBUG: 곡 추가 button clicked in main screen, isEditMode=$isEditMode")
-                            println("DEBUG: Current setlist: ${detailUiState.setlist?.title}")
-                            Toast.makeText(context, "곡 선택 화면 열기...", Toast.LENGTH_SHORT).show()
                             showAddSongSheet = true
-                        },
-                        enabled = isEditMode
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -327,20 +336,133 @@ fun AddEditSetlistScreen(
                     }
                 }
             } else {
-                // New setlist - show help text
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                        )
-                    ) {
-                        Text(
-                            text = "콘티를 저장한 후 곡을 추가할 수 있습니다.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(Spacing.lg)
-                        )
+                // New setlist - show selected songs or empty state
+                if (newSetlistSongs.isEmpty()) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(Spacing.xl),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.QueueMusic,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "곡을 추가하세요",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    // Show selected songs
+                    val selectedSongs = addSongUiState.availableSongs.filter { it.id in newSetlistSongs }
+
+                    itemsIndexed(
+                        items = selectedSongs,
+                        key = { _, song -> song.id }
+                    ) { index, song ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(Spacing.md),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                // Song number
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = "${index + 1}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                    )
+                                }
+
+                                // Song title
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = song.title,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                                    ) {
+                                        song.key?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                                        song.tempo?.let { Text("♩ = $it", style = MaterialTheme.typography.bodySmall) }
+                                    }
+                                }
+
+                                // Move up button
+                                IconButton(
+                                    onClick = {
+                                        if (index > 0) {
+                                            val list = newSetlistSongs.toMutableList()
+                                            val temp = list[index]
+                                            list[index] = list[index - 1]
+                                            list[index - 1] = temp
+                                            newSetlistSongs = list
+                                        }
+                                    },
+                                    enabled = index > 0
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.ArrowUpward,
+                                        contentDescription = "위로"
+                                    )
+                                }
+
+                                // Move down button
+                                IconButton(
+                                    onClick = {
+                                        if (index < selectedSongs.size - 1) {
+                                            val list = newSetlistSongs.toMutableList()
+                                            val temp = list[index]
+                                            list[index] = list[index + 1]
+                                            list[index + 1] = temp
+                                            newSetlistSongs = list
+                                        }
+                                    },
+                                    enabled = index < selectedSongs.size - 1
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.ArrowDownward,
+                                        contentDescription = "아래로"
+                                    )
+                                }
+
+                                // Delete button
+                                IconButton(
+                                    onClick = {
+                                        newSetlistSongs = newSetlistSongs - song.id
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "삭제",
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -455,7 +577,12 @@ fun AddEditSetlistScreen(
                 Spacer(modifier = Modifier.height(Spacing.md))
 
                 // Available Songs List (excluding already added songs)
-                val existingSongIds = detailUiState.setlist?.items?.map { it.originalSongId }?.toSet() ?: emptySet()
+                val existingSongIds = if (isEditMode) {
+                    detailUiState.setlist?.items?.map { it.originalSongId }?.toSet() ?: emptySet()
+                } else {
+                    newSetlistSongs.toSet()
+                }
+
                 val filteredSongs = if (addSongUiState.searchQuery.isBlank()) {
                     addSongUiState.availableSongs.filter { it.id !in existingSongIds }
                 } else {

@@ -112,55 +112,37 @@ fun SongDetailScreen(
                     contentPadding = PaddingValues(Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xl)
                 ) {
-                    // Title
+                    // Title and Metadata
                     item {
-                        Text(
-                            text = song.title,
-                            style = MaterialTheme.typography.displaySmall
-                        )
-                    }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = song.title,
+                                style = MaterialTheme.typography.displaySmall,
+                                modifier = Modifier.weight(1f)
+                            )
 
-                    // Metadata
-                    item {
-                        Card {
-                            Column(
-                                modifier = Modifier.padding(Spacing.lg),
-                                verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                            ) {
-                                // 정보 타이틀과 배지를 같은 행에 배치
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "정보",
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                                    ) {
-                                        song.tempo?.let { tempo ->
-                                            Badge(
-                                                text = "♩ = $tempo",
-                                                textStyle = MaterialTheme.typography.bodyMedium
-                                            )
-                                        }
-                                        song.key?.let { key ->
-                                            Badge(
-                                                text = key,
-                                                textStyle = MaterialTheme.typography.bodyMedium
-                                            )
-                                        }
-                                        song.timeSignature?.let { ts ->
-                                            Badge(
-                                                text = ts,
-                                                textStyle = MaterialTheme.typography.bodyMedium
-                                            )
-                                        }
-                                    }
-                                }
+                            // Song Info (Key, Tempo, Time Signature)
+                            song.key?.let { key ->
+                                Badge(
+                                    text = key,
+                                    textStyle = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                            song.tempo?.let { tempo ->
+                                Badge(
+                                    text = "♩ = $tempo",
+                                    textStyle = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                            song.timeSignature?.let { ts ->
+                                Badge(
+                                    text = ts,
+                                    textStyle = MaterialTheme.typography.bodyMedium
+                                )
                             }
                         }
                     }
