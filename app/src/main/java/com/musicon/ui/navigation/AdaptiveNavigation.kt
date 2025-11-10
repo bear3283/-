@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.musicon.ui.theme.WindowSize
@@ -64,8 +65,8 @@ private fun BottomNavigationLayout(
             if (!shouldHideBottomBar) {
                 NavigationBar(
                     windowInsets = WindowInsets(0.dp),
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                    tonalElevation = 3.dp
+                    containerColor = Color.White.copy(alpha = 0.85f),
+                    tonalElevation = 0.dp
                 ) {
                     NavigationDestinations.forEach { destination ->
                         NavigationBarItem(
@@ -112,7 +113,7 @@ private fun NavigationRailLayout(
             NavigationRail(
                 modifier = Modifier.fillMaxHeight(),
                 windowInsets = WindowInsets(0.dp),
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+                containerColor = Color.White.copy(alpha = 0.85f)
             ) {
                 Spacer(Modifier.height(16.dp))
 
