@@ -18,7 +18,10 @@ import java.util.UUID
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("songId")]
+    indices = [
+        Index("songId"),
+        Index(value = ["songId", "order"])  // ✅ Composite index for ORDER BY queries
+    ]
 )
 data class SongSectionEntity(
     @PrimaryKey

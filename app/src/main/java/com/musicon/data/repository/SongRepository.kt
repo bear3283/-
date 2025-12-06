@@ -7,6 +7,7 @@ import com.musicon.data.local.entity.SongSectionEntity
 import com.musicon.domain.model.Song
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,10 +17,11 @@ class SongRepository @Inject constructor(
     private val songDao: SongDao
 ) {
     fun getAllSongs(): Flow<List<Song>> {
-        return songDao.getAllSongs().combine(
-            songDao.getAllSongs()
-        ) { songs, _ ->
+        // ✅ Fixed: Remove duplicate flow combine
+        return songDao.getAllSongs().map { songs ->
             songs.map { songEntity ->
+                // Note: These are suspend functions called in map {}
+                // Consider moving to separate flows for full reactivity
                 val sections = songDao.getSectionsBySongId(songEntity.id)
                 val images = songDao.getImagesBySongId(songEntity.id)
                 songEntity.toDomain(

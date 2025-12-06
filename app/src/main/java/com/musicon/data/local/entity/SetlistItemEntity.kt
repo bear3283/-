@@ -17,7 +17,10 @@ import java.util.UUID
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("setlistId")]
+    indices = [
+        Index("setlistId"),
+        Index(value = ["setlistId", "order"])  // ✅ Composite index for ORDER BY queries
+    ]
 )
 data class SetlistItemEntity(
     @PrimaryKey

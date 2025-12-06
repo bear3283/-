@@ -10,7 +10,7 @@ import com.musicon.domain.model.Song
 import com.musicon.domain.usecase.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import com.musicon.util.PdfGenerator
+import com.musicon.util.PdfDocumentGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -220,7 +220,7 @@ class SetlistViewModel @Inject constructor(
                 val customizations = sectionCustomizationRepository.customizations.first()
 
                 // Generate PDF
-                val pdfFile = PdfGenerator.generateSetlistPdf(
+                val pdfFile = PdfDocumentGenerator.generateSetlistPdf(
                     context = context,
                     setlist = setlist,
                     songImages = songImages,
