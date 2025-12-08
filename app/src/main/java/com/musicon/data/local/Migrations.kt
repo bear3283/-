@@ -21,27 +21,27 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  *   - setlist_item_sections: (setlistItemId, order)
  */
 val MIGRATION_2_3 = object : Migration(2, 3) {
-    override fun migrate(database: SupportSQLiteDatabase) {
+    override fun migrate(db: SupportSQLiteDatabase) {
         // Add composite index for song_sections
-        database.execSQL(
+        db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_song_sections_songId_order` " +
             "ON `song_sections` (`songId`, `order`)"
         )
 
         // Add composite index for sheet_music_images
-        database.execSQL(
+        db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_sheet_music_images_songId_order` " +
             "ON `sheet_music_images` (`songId`, `order`)"
         )
 
         // Add composite index for setlist_items
-        database.execSQL(
+        db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_setlist_items_setlistId_order` " +
             "ON `setlist_items` (`setlistId`, `order`)"
         )
 
         // Add composite index for setlist_item_sections
-        database.execSQL(
+        db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_setlist_item_sections_setlistItemId_order` " +
             "ON `setlist_item_sections` (`setlistItemId`, `order`)"
         )
