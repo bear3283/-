@@ -265,7 +265,7 @@ fun AddEditSongScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TempoPickerField(
+fun TempoPickerField(
     value: String,
     onValueChange: (String) -> Unit,
     isError: Boolean = false,
@@ -371,7 +371,7 @@ private fun TempoWheelPicker(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun KeyPickerField(
+fun KeyPickerField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -420,7 +420,7 @@ private fun KeyPickerField(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeSignaturePickerField(
+fun TimeSignaturePickerField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
