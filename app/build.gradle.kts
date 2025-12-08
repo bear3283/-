@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "com.musicon"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.musicon"
+        applicationId = "com.contigom"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.2.0"
+        targetSdk = 35
+        versionCode = 4
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -94,9 +94,6 @@ dependencies {
 
     // Image Processing
     implementation("androidx.exifinterface:exifinterface:1.3.7")
-
-    // PDF Generation
-    implementation("com.itextpdf:itext7-core:7.2.5")
 
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.0.0")
