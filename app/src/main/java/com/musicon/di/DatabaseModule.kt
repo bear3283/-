@@ -6,6 +6,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.musicon.data.local.MusiconDatabase
 import com.musicon.data.local.dao.CustomSectionTypeDao
+import com.musicon.data.local.dao.SectionTemplateDao
 import com.musicon.data.local.dao.SetlistDao
 import com.musicon.data.local.dao.SongDao
 import com.musicon.data.local.entity.*
@@ -67,6 +68,11 @@ object DatabaseModule {
     @Provides
     fun provideCustomSectionTypeDao(database: MusiconDatabase): CustomSectionTypeDao {
         return database.customSectionTypeDao()
+    }
+
+    @Provides
+    fun provideSectionTemplateDao(database: MusiconDatabase): SectionTemplateDao {
+        return database.sectionTemplateDao()
     }
 
     private suspend fun populateDummyData(context: Context) {
