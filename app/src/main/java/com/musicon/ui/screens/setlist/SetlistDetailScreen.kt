@@ -21,6 +21,7 @@ import com.musicon.ui.components.PageIndicator
 import com.musicon.ui.components.SetlistSongDetailCard
 import com.musicon.ui.screens.settings.SectionCustomizationViewModel
 import com.musicon.ui.theme.Spacing
+import com.musicon.domain.model.PdfLayout
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -29,6 +30,7 @@ import java.util.*
 fun SetlistDetailScreen(
     setlistId: UUID,
     onNavigateBack: () -> Unit,
+    onNavigateToSetlist: (UUID) -> Unit,
     onEditClick: (UUID) -> Unit,
     onEditSongClick: (UUID) -> Unit,
     onSheetMusicViewClick: (Int) -> Unit,
@@ -42,6 +44,9 @@ fun SetlistDetailScreen(
     val customizations by customizationViewModel.customizations.collectAsState()
     val customizationMap = customizations.associateBy { it.type }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDuplicateDialog by remember { mutableStateOf(false) }
+    var showMoreMenu by remember { mutableStateOf(false) }
+    var showPdfLayoutDialog by remember { mutableStateOf(false) }
     var currentSongIndex by remember { mutableStateOf(0) }
     val dateFormat = SimpleDateFormat("yyyy.MM.dd (E)", Locale.getDefault())
 
@@ -112,7 +117,7 @@ fun SetlistDetailScreen(
                     }
                     // PDF Export
                     IconButton(
-                        onClick = { viewModel.generatePdf(context) },
+                        onClick = { showPdfLayoutDialog = true },
                         enabled = !uiState.pdfGenerating && uiState.setlist != null
                     ) {
                         if (uiState.pdfGenerating) {
@@ -133,11 +138,43 @@ fun SetlistDetailScreen(
                             contentDescription = "편집"
                         )
                     }
-                    IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "삭제"
-                        )
+                    // More menu
+                    Box {
+                        IconButton(onClick = { showMoreMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "더보기"
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showMoreMenu,
+                            onDismissRequest = { showMoreMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("복제") },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showDuplicateDialog = true
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.ContentCopy, contentDescription = null)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("삭제") },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showDeleteDialog = true
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             )
@@ -360,6 +397,72 @@ fun SetlistDetailScreen(
                 },
                 dismissButton = {
                     TextButton(onClick = { showDeleteDialog = false }) {
+                        Text("취소")
+                    }
+                }
+            )
+        }
+
+        // Duplicate Confirmation Dialog
+        if (showDuplicateDialog) {
+            AlertDialog(
+                onDismissRequest = { showDuplicateDialog = false },
+                title = { Text("콘티 복제") },
+                text = { Text("이 콘티를 복제하시겠습니까?\n새 콘티가 생성됩니다.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.duplicateSetlist { newSetlistId ->
+                                onNavigateToSetlist(newSetlistId)
+                            }
+                            showDuplicateDialog = false
+                        }
+                    ) {
+                        Text("복제")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDuplicateDialog = false }) {
+                        Text("취소")
+                    }
+                }
+            )
+        }
+
+        // PDF Layout Selection Dialog
+        if (showPdfLayoutDialog) {
+            AlertDialog(
+                onDismissRequest = { showPdfLayoutDialog = false },
+                title = { Text("PDF 레이아웃 선택") },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                    ) {
+                        PdfLayout.entries.forEach { layout ->
+                            OutlinedButton(
+                                onClick = {
+                                    showPdfLayoutDialog = false
+                                    viewModel.generatePdf(context, layout)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = when (layout) {
+                                        PdfLayout.PORTRAIT_1_COLUMN -> Icons.Default.ViewAgenda
+                                        PdfLayout.LANDSCAPE_2_COLUMN -> Icons.Default.ViewColumn
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(Spacing.sm))
+                                Text(layout.displayName)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { showPdfLayoutDialog = false }) {
                         Text("취소")
                     }
                 }

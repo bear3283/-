@@ -501,15 +501,8 @@ fun AddEditSetlistScreen(
 
     // Add Song Bottom Sheet
     if (showAddSongSheet) {
-        LaunchedEffect(Unit) {
-            println("DEBUG: ModalBottomSheet opened")
-            println("DEBUG: Available songs: ${addSongUiState.availableSongs.size}")
-            println("DEBUG: Current setlist: ${detailUiState.setlist?.title}")
-        }
-
         ModalBottomSheet(
             onDismissRequest = {
-                println("DEBUG: ModalBottomSheet dismissed")
                 showAddSongSheet = false
                 selectedSongIds = emptyList()
             },
@@ -535,14 +528,9 @@ fun AddEditSetlistScreen(
                     // 더 큰 버튼으로 변경
                     Button(
                         onClick = {
-                            println("DEBUG: ==================== ADD BUTTON CLICKED ====================")
-                            println("DEBUG: selectedSongIds = $selectedSongIds")
-                            println("DEBUG: selectedSongIds.size = ${selectedSongIds.size}")
-                            println("DEBUG: selectedSongIds.isEmpty() = ${selectedSongIds.isEmpty()}")
-                            Toast.makeText(context, "추가 버튼 클릭됨!", Toast.LENGTH_SHORT).show()
                             addSelectedSongsToSetlist()
                         },
-                        enabled = true,  // 디버깅을 위해 항상 활성화
+                        enabled = selectedSongIds.isNotEmpty(),
                         modifier = Modifier.height(48.dp)
                     ) {
                         Icon(
@@ -640,15 +628,11 @@ fun AddEditSetlistScreen(
                                     SongCard(
                                         song = song,
                                         onClick = {
-                                            println("DEBUG: Song clicked: ${song.title}, id: ${song.id}")
                                             selectedSongIds = if (isSelected) {
-                                                println("DEBUG: Deselecting song")
                                                 selectedSongIds - song.id
                                             } else {
-                                                println("DEBUG: Selecting song")
                                                 selectedSongIds + song.id
                                             }
-                                            println("DEBUG: Updated selectedSongIds: $selectedSongIds")
                                         }
                                     )
                                 }

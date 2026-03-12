@@ -5,10 +5,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.musicon.data.local.MusiconDatabase
+import com.musicon.data.local.ALL_MIGRATIONS
 import com.musicon.data.local.dao.CustomSectionTypeDao
+import com.musicon.data.local.dao.FolderDao
 import com.musicon.data.local.dao.SectionTemplateDao
 import com.musicon.data.local.dao.SetlistDao
 import com.musicon.data.local.dao.SongDao
+import com.musicon.data.local.dao.TagDao
 import com.musicon.data.local.entity.*
 import com.musicon.domain.model.SectionType
 import dagger.Module
@@ -36,18 +39,19 @@ object DatabaseModule {
             MusiconDatabase::class.java,
             "musicon_database"
         )
-            .fallbackToDestructiveMigration()
+            .addMigrations(*ALL_MIGRATIONS)
+            // 데이터 보존을 위해 마이그레이션 사용
+            // 개발 중 데이터베이스 초기화가 필요한 경우에만
+            // 아래 주석을 해제하세요: .fallbackToDestructiveMigration()
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
-                    android.util.Log.d("MusiconDatabase", "Database created - populating dummy data")
                     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
                     scope.launch {
                         try {
                             populateDummyData(context)
-                            android.util.Log.d("MusiconDatabase", "Dummy data populated successfully")
                         } catch (e: Exception) {
-                            android.util.Log.e("MusiconDatabase", "Error populating dummy data", e)
+                            // Database population error - silent in production
                         }
                     }
                 }
@@ -75,8 +79,17 @@ object DatabaseModule {
         return database.sectionTemplateDao()
     }
 
+    @Provides
+    fun provideTagDao(database: MusiconDatabase): TagDao {
+        return database.tagDao()
+    }
+
+    @Provides
+    fun provideFolderDao(database: MusiconDatabase): FolderDao {
+        return database.folderDao()
+    }
+
     private suspend fun populateDummyData(context: Context) {
-        android.util.Log.d("MusiconDatabase", "Starting dummy data population")
         val database = Room.databaseBuilder(
             context,
             MusiconDatabase::class.java,
@@ -89,8 +102,6 @@ object DatabaseModule {
         val now = Date()
         val nowMillis = now.time
 
-        android.util.Log.d("MusiconDatabase", "Creating dummy songs...")
-
         // Create dummy songs
         val song1Id = UUID.randomUUID().toString()
         val song1 = SongEntity(
@@ -100,6 +111,9 @@ object DatabaseModule {
             key = "C",
             timeSignature = "4/4",
             notes = "Classic hymn, gentle tempo",
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -147,6 +161,9 @@ object DatabaseModule {
             key = "G",
             timeSignature = "6/8",
             notes = "Leonard Cohen version, emotional dynamics",
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -218,6 +235,9 @@ object DatabaseModule {
             key = "Bb",
             timeSignature = "4/4",
             notes = "Multiple sections, tempo changes throughout",
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -273,6 +293,9 @@ object DatabaseModule {
             key = "C",
             timeSignature = "4/4",
             notes = "Beatles classic, simple chord progression",
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -336,6 +359,9 @@ object DatabaseModule {
             key = "D",
             timeSignature = "4/4",
             notes = "Pachelbel's Canon, popular wedding piece",
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -384,13 +410,11 @@ object DatabaseModule {
         )
 
         // Insert songs with sections
-        android.util.Log.d("MusiconDatabase", "Inserting songs into database...")
         songDao.insertSongWithSections(song1, song1Sections, emptyList())
         songDao.insertSongWithSections(song2, song2Sections, emptyList())
         songDao.insertSongWithSections(song3, song3Sections, emptyList())
         songDao.insertSongWithSections(song4, song4Sections, emptyList())
         songDao.insertSongWithSections(song5, song5Sections, emptyList())
-        android.util.Log.d("MusiconDatabase", "5 songs inserted successfully")
 
         // Create dummy setlists
         val setlist1Id = UUID.randomUUID().toString()
@@ -399,6 +423,8 @@ object DatabaseModule {
             title = "Sunday Morning Service",
             performanceDate = nowMillis,
             notes = "Regular Sunday worship set",
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -413,7 +439,8 @@ object DatabaseModule {
                 tempo = 80,
                 key = "C",
                 timeSignature = "4/4",
-                notes = "Start slow and gentle"
+                notes = "Start slow and gentle",
+                youtubeLink = null
             ),
             SetlistItemEntity(
                 id = UUID.randomUUID().toString(),
@@ -424,7 +451,8 @@ object DatabaseModule {
                 tempo = 76,
                 key = "C",
                 timeSignature = "4/4",
-                notes = "Build energy"
+                notes = "Build energy",
+                youtubeLink = null
             ),
             SetlistItemEntity(
                 id = UUID.randomUUID().toString(),
@@ -435,7 +463,8 @@ object DatabaseModule {
                 tempo = 70,
                 key = "G",
                 timeSignature = "6/8",
-                notes = "Closing song"
+                notes = "Closing song",
+                youtubeLink = null
             )
         )
 
@@ -445,6 +474,8 @@ object DatabaseModule {
             title = "Wedding Ceremony",
             performanceDate = nowMillis,
             notes = "Johnson-Smith wedding",
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -459,7 +490,8 @@ object DatabaseModule {
                 tempo = 60,
                 key = "D",
                 timeSignature = "4/4",
-                notes = "Processional"
+                notes = "Processional",
+                youtubeLink = null
             ),
             SetlistItemEntity(
                 id = UUID.randomUUID().toString(),
@@ -470,7 +502,8 @@ object DatabaseModule {
                 tempo = 80,
                 key = "C",
                 timeSignature = "4/4",
-                notes = "During ceremony"
+                notes = "During ceremony",
+                youtubeLink = null
             ),
             SetlistItemEntity(
                 id = UUID.randomUUID().toString(),
@@ -481,7 +514,8 @@ object DatabaseModule {
                 tempo = 70,
                 key = "G",
                 timeSignature = "6/8",
-                notes = "Recessional"
+                notes = "Recessional",
+                youtubeLink = null
             )
         )
 
@@ -491,6 +525,8 @@ object DatabaseModule {
             title = "Classic Rock Night",
             performanceDate = nowMillis,
             notes = "Special performance set",
+            folderId = null,
+            isFavorite = false,
             createdAt = nowMillis,
             updatedAt = nowMillis
         )
@@ -505,7 +541,8 @@ object DatabaseModule {
                 tempo = 145,
                 key = "Bb",
                 timeSignature = "4/4",
-                notes = "Opening showstopper"
+                notes = "Opening showstopper",
+                youtubeLink = null
             ),
             SetlistItemEntity(
                 id = UUID.randomUUID().toString(),
@@ -516,18 +553,16 @@ object DatabaseModule {
                 tempo = 76,
                 key = "C",
                 timeSignature = "4/4",
-                notes = "Crowd favorite"
+                notes = "Crowd favorite",
+                youtubeLink = null
             )
         )
 
         // Insert setlists with items
-        android.util.Log.d("MusiconDatabase", "Inserting setlists into database...")
         setlistDao.insertSetlistWithItems(setlist1, setlist1Items, emptyList())
         setlistDao.insertSetlistWithItems(setlist2, setlist2Items, emptyList())
         setlistDao.insertSetlistWithItems(setlist3, setlist3Items, emptyList())
-        android.util.Log.d("MusiconDatabase", "3 setlists inserted successfully")
 
         database.close()
-        android.util.Log.d("MusiconDatabase", "Dummy data population completed")
     }
 }

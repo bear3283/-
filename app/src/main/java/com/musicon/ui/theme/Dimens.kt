@@ -9,6 +9,10 @@ object Spacing {
     val lg = 16.dp
     val xl = 20.dp
     val xxl = 32.dp
+
+    // Navigation bar heights for proper content padding
+    val bottomNavHeight = 80.dp  // Material 3 NavigationBar default height
+    val fabSpacing = 88.dp       // FAB + margin spacing from bottom
 }
 
 object CornerRadius {

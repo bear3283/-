@@ -12,6 +12,7 @@ data class SetlistItem(
     val key: String? = null,
     val timeSignature: String? = null,
     val notes: String? = null,
+    val youtubeLink: String? = null,
     val sections: List<SetlistItemSection> = emptyList()
 ) {
     companion object {
@@ -27,6 +28,7 @@ data class SetlistItem(
                 key = song.key,
                 timeSignature = song.timeSignature,
                 notes = song.notes,
+                youtubeLink = song.youtubeLink,
                 sections = song.sections.map { section ->
                     SetlistItemSection(
                         setlistItemId = itemId,  // Use the item's ID, not a random UUID

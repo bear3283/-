@@ -1,8 +1,11 @@
 package com.musicon.ui.screens.setlist
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.musicon.data.repository.FolderRepository
 import com.musicon.data.repository.SectionCustomizationRepository
+import com.musicon.data.repository.SetlistRepository
 import com.musicon.data.repository.SongRepository
+import com.musicon.data.repository.TagRepository
 import com.musicon.domain.model.*
 import com.musicon.domain.usecase.*
 import io.mockk.*
@@ -40,7 +43,10 @@ class SetlistViewModelTest {
     private lateinit var deleteSetlistUseCase: DeleteSetlistUseCase
     private lateinit var getAllSongsUseCase: GetAllSongsUseCase
     private lateinit var songRepository: SongRepository
+    private lateinit var setlistRepository: SetlistRepository
     private lateinit var sectionCustomizationRepository: SectionCustomizationRepository
+    private lateinit var tagRepository: TagRepository
+    private lateinit var folderRepository: FolderRepository
     private lateinit var viewModel: SetlistViewModel
 
     @Before
@@ -53,7 +59,14 @@ class SetlistViewModelTest {
         deleteSetlistUseCase = mockk(relaxed = true)
         getAllSongsUseCase = mockk()
         songRepository = mockk()
+        setlistRepository = mockk(relaxed = true)
         sectionCustomizationRepository = mockk()
+        tagRepository = mockk()
+        folderRepository = mockk()
+
+        // Default mock returns for repositories
+        every { tagRepository.getAllTags() } returns flowOf(emptyList())
+        every { folderRepository.getAllFolders() } returns flowOf(emptyList())
     }
 
     @After
@@ -112,7 +125,7 @@ class SetlistViewModelTest {
         viewModel.loadSetlist(setlistId)
 
         // Then: Setlist detail is loaded with song data
-        assertEquals("Test Setlist", viewModel.detailUiState.value.setlist?.name)
+        assertEquals("Test Setlist", viewModel.detailUiState.value.setlist?.title)
         assertEquals(1, viewModel.detailUiState.value.songsData.size)
         assertEquals("Test Song", viewModel.detailUiState.value.songsData[songId]?.title)
         assertFalse(viewModel.detailUiState.value.isLoading)
@@ -172,7 +185,7 @@ class SetlistViewModelTest {
 
         // Then: Detail state is refreshed
         coVerify { saveSetlistUseCase(setlist, true) }
-        assertEquals("Updated Setlist", viewModel.detailUiState.value.setlist?.name)
+        assertEquals("Updated Setlist", viewModel.detailUiState.value.setlist?.title)
     }
 
     @Test
@@ -304,19 +317,25 @@ class SetlistViewModelTest {
             deleteSetlistUseCase,
             getAllSongsUseCase,
             songRepository,
-            sectionCustomizationRepository
+            setlistRepository,
+            sectionCustomizationRepository,
+            tagRepository,
+            folderRepository
         )
     }
 
     private fun createTestSetlist(
-        name: String,
+        title: String,
         songId: UUID = UUID.randomUUID(),
         id: UUID = UUID.randomUUID()
     ): Setlist {
         return Setlist(
             id = id,
-            name = name,
-            description = null,
+            title = title,
+            notes = null,
+            performanceDate = null,
+            folderId = null,
+            isFavorite = false,
             items = listOf(
                 SetlistItem(
                     id = UUID.randomUUID(),
@@ -328,6 +347,7 @@ class SetlistViewModelTest {
                     key = "C",
                     timeSignature = "4/4",
                     notes = null,
+                    youtubeLink = null,
                     sections = emptyList()
                 )
             ),
@@ -337,14 +357,17 @@ class SetlistViewModelTest {
     }
 
     private fun createTestSetlistWithItems(
-        name: String,
+        title: String,
         items: List<SetlistItem>,
         id: UUID = UUID.randomUUID()
     ): Setlist {
         return Setlist(
             id = id,
-            name = name,
-            description = null,
+            title = title,
+            notes = null,
+            performanceDate = null,
+            folderId = null,
+            isFavorite = false,
             items = items,
             createdAt = Date(),
             updatedAt = Date()
@@ -367,6 +390,7 @@ class SetlistViewModelTest {
             key = "C",
             timeSignature = "4/4",
             notes = null,
+            youtubeLink = null,
             sections = emptyList()
         )
     }
@@ -382,6 +406,9 @@ class SetlistViewModelTest {
             key = "C",
             timeSignature = "4/4",
             notes = null,
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             sections = emptyList(),
             sheetMusicImages = emptyList(),
             createdAt = Date(),

@@ -47,6 +47,12 @@ interface SetlistDao {
     @Query("DELETE FROM setlist_items WHERE setlistId = :setlistId")
     suspend fun deleteItemsBySetlistId(setlistId: String)
 
+    @Query("UPDATE setlists SET isFavorite = NOT isFavorite WHERE id = :setlistId")
+    suspend fun toggleFavorite(setlistId: String)
+
+    @Query("UPDATE setlists SET isFavorite = :isFavorite WHERE id = :setlistId")
+    suspend fun setFavorite(setlistId: String, isFavorite: Boolean)
+
     @Transaction
     suspend fun insertSetlistWithRelations(
         setlist: SetlistEntity,
@@ -98,4 +104,8 @@ interface SetlistDao {
             }
         }
     }
+
+    // Statistics queries
+    @Query("SELECT COUNT(*) FROM setlists")
+    fun getSetlistCount(): Flow<Int>
 }

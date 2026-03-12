@@ -50,6 +50,12 @@ interface SongDao {
     @Query("DELETE FROM sheet_music_images WHERE songId = :songId")
     suspend fun deleteImagesBySongId(songId: String)
 
+    @Query("UPDATE songs SET isFavorite = NOT isFavorite WHERE id = :songId")
+    suspend fun toggleFavorite(songId: String)
+
+    @Query("UPDATE songs SET isFavorite = :isFavorite WHERE id = :songId")
+    suspend fun setFavorite(songId: String, isFavorite: Boolean)
+
     @Transaction
     suspend fun insertSongWithRelations(
         song: SongEntity,
@@ -91,4 +97,14 @@ interface SongDao {
         if (sections.isNotEmpty()) insertSections(sections)
         if (images.isNotEmpty()) insertImages(images)
     }
+
+    // Statistics queries
+    @Query("SELECT COUNT(*) FROM songs")
+    fun getSongCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM song_sections")
+    fun getSectionCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM sheet_music_images")
+    fun getSheetMusicCount(): Flow<Int>
 }

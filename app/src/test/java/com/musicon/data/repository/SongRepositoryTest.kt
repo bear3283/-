@@ -45,6 +45,9 @@ class SongRepositoryTest {
             key = "C",
             timeSignature = "4/4",
             notes = "Test notes",
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = Date().time,
             updatedAt = Date().time
         )
@@ -111,6 +114,9 @@ class SongRepositoryTest {
             key = "C",
             timeSignature = "4/4",
             notes = null,
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = Date().time,
             updatedAt = Date().time
         )
@@ -170,6 +176,9 @@ class SongRepositoryTest {
             key = "C",
             timeSignature = "4/4",
             notes = null,
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = Date().time,
             updatedAt = Date().time
         )

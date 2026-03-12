@@ -15,7 +15,9 @@ data class SetlistEntity(
     val createdAt: Long,
     val updatedAt: Long,
     val performanceDate: Long?,
-    val notes: String?
+    val notes: String?,
+    val folderId: String?,
+    val isFavorite: Boolean
 ) {
     fun toDomain(items: List<SetlistItem> = emptyList()): Setlist {
         return Setlist(
@@ -25,6 +27,8 @@ data class SetlistEntity(
             updatedAt = Date(updatedAt),
             performanceDate = performanceDate?.let { Date(it) },
             notes = notes,
+            folderId = folderId?.let { UUID.fromString(it) },
+            isFavorite = isFavorite,
             items = items
         )
     }
@@ -37,7 +41,9 @@ data class SetlistEntity(
                 createdAt = setlist.createdAt.time,
                 updatedAt = setlist.updatedAt.time,
                 performanceDate = setlist.performanceDate?.time,
-                notes = setlist.notes
+                notes = setlist.notes,
+                folderId = setlist.folderId?.toString(),
+                isFavorite = setlist.isFavorite
             )
         }
     }

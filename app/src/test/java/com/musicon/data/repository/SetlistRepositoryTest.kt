@@ -47,8 +47,11 @@ class SetlistRepositoryTest {
 
         val setlistEntity = SetlistEntity(
             id = setlistId,
-            name = "Test Setlist",
-            description = "Test description",
+            title = "Test Setlist",
+            performanceDate = Date().time,
+            notes = "Test notes",
+            folderId = null,
+            isFavorite = false,
             createdAt = Date().time,
             updatedAt = Date().time
         )
@@ -62,7 +65,8 @@ class SetlistRepositoryTest {
             tempo = 120,
             key = "C",
             timeSignature = "4/4",
-            notes = null
+            notes = null,
+            youtubeLink = null
         )
 
         val sectionEntity = SetlistItemSectionEntity(
@@ -83,7 +87,7 @@ class SetlistRepositoryTest {
 
         // Then: Verify mapping and structure
         assertEquals(1, result.size)
-        assertEquals("Test Setlist", result[0].name)
+        assertEquals("Test Setlist", result[0].title)
         assertEquals(1, result[0].items.size)
         assertEquals("Test Song", result[0].items[0].title)
         assertEquals(1, result[0].items[0].sections.size)
@@ -110,8 +114,11 @@ class SetlistRepositoryTest {
 
         val setlistEntity = SetlistEntity(
             id = setlistId.toString(),
-            name = "Test Setlist",
-            description = null,
+            title = "Test Setlist",
+            performanceDate = null,
+            notes = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = Date().time,
             updatedAt = Date().time
         )
@@ -125,7 +132,8 @@ class SetlistRepositoryTest {
             tempo = null,
             key = null,
             timeSignature = null,
-            notes = null
+            notes = null,
+            youtubeLink = null
         )
 
         coEvery { setlistDao.getSetlistById(setlistId.toString()) } returns setlistEntity
@@ -136,7 +144,7 @@ class SetlistRepositoryTest {
         val result = repository.getSetlistById(setlistId)
 
         // Then: Verify domain model mapping
-        assertEquals("Test Setlist", result?.name)
+        assertEquals("Test Setlist", result?.title)
         assertEquals(1, result?.items?.size)
     }
 
@@ -159,8 +167,11 @@ class SetlistRepositoryTest {
         val setlistId = UUID.randomUUID()
         val setlistEntity = SetlistEntity(
             id = setlistId.toString(),
-            name = "Observable Setlist",
-            description = null,
+            title = "Observable Setlist",
+            performanceDate = null,
+            notes = null,
+            folderId = null,
+            isFavorite = false,
             createdAt = Date().time,
             updatedAt = Date().time
         )
@@ -172,7 +183,7 @@ class SetlistRepositoryTest {
         val result = repository.observeSetlistById(setlistId).first()
 
         // Then: Receive domain model
-        assertEquals("Observable Setlist", result?.name)
+        assertEquals("Observable Setlist", result?.title)
     }
 
     @Test
@@ -203,7 +214,7 @@ class SetlistRepositoryTest {
         // Then: DAO method called with correct entities
         coVerify {
             setlistDao.insertSetlistWithRelations(
-                match { it.name == "Test Setlist" },
+                match { it.title == "Test Setlist" },
                 match { it.size == 1 },
                 match { it.isNotEmpty() }
             )
@@ -213,7 +224,7 @@ class SetlistRepositoryTest {
     @Test
     fun `updateSetlist delegates to DAO with mapped entities`() = runTest {
         // Given: Updated setlist
-        val setlist = createTestSetlist().copy(name = "Updated Name")
+        val setlist = createTestSetlist().copy(title = "Updated Name")
 
         coEvery {
             setlistDao.updateSetlistWithRelations(any(), any(), any())
@@ -225,7 +236,7 @@ class SetlistRepositoryTest {
         // Then: DAO method called
         coVerify {
             setlistDao.updateSetlistWithRelations(
-                match { it.name == "Updated Name" },
+                match { it.title == "Updated Name" },
                 any(),
                 any()
             )
@@ -245,7 +256,7 @@ class SetlistRepositoryTest {
         // Then: DAO method called
         coVerify {
             setlistDao.deleteSetlistWithRelations(
-                match { it.name == "Test Setlist" }
+                match { it.title == "Test Setlist" }
             )
         }
     }
@@ -257,8 +268,11 @@ class SetlistRepositoryTest {
 
         return Setlist(
             id = setlistId,
-            name = "Test Setlist",
-            description = "Test description",
+            title = "Test Setlist",
+            performanceDate = null,
+            notes = "Test notes",
+            folderId = null,
+            isFavorite = false,
             items = listOf(
                 SetlistItem(
                     id = itemId,
@@ -270,6 +284,7 @@ class SetlistRepositoryTest {
                     key = "C",
                     timeSignature = "4/4",
                     notes = null,
+                    youtubeLink = null,
                     sections = listOf(
                         SetlistItemSection(
                             id = sectionId,

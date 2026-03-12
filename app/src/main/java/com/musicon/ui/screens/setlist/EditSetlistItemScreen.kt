@@ -39,6 +39,7 @@ fun EditSetlistItemScreen(
     var key by remember { mutableStateOf("") }
     var timeSignature by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
+    var youtubeLink by remember { mutableStateOf("") }
     var sections by remember { mutableStateOf<List<SongSection>>(emptyList()) }
     var sheetMusicImages by remember { mutableStateOf<List<ByteArray>>(emptyList()) }
     var originalSongId by remember { mutableStateOf<UUID?>(null) }
@@ -62,6 +63,7 @@ fun EditSetlistItemScreen(
             key = item.key ?: ""
             timeSignature = item.timeSignature ?: ""
             notes = item.notes ?: ""
+            youtubeLink = item.youtubeLink ?: ""
             originalSongId = item.originalSongId
 
             // Convert SetlistItemSection to SongSection for editing
@@ -120,6 +122,7 @@ fun EditSetlistItemScreen(
             key = key.ifBlank { null },
             timeSignature = timeSignature.ifBlank { null },
             notes = notes.ifBlank { null },
+            youtubeLink = youtubeLink.ifBlank { null },
             sections = updatedSections
         )
 
@@ -230,6 +233,18 @@ fun EditSetlistItemScreen(
                     sections = sections,
                     onSectionsChanged = { sections = it },
                     customizations = customizations
+                )
+            }
+
+            // YouTube Link
+            item {
+                OutlinedTextField(
+                    value = youtubeLink,
+                    onValueChange = { youtubeLink = it },
+                    label = { Text("YouTube 링크") },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("https://youtube.com/watch?v=...") },
+                    singleLine = true
                 )
             }
 

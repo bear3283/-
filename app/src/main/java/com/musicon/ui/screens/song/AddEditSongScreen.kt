@@ -67,6 +67,7 @@ fun AddEditSongScreen(
     var key by remember { mutableStateOf("") }
     var timeSignature by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
+    var youtubeLink by remember { mutableStateOf("") }
     var sections by remember { mutableStateOf<List<SongSection>>(emptyList()) }
     var sheetMusicImages by remember { mutableStateOf<List<ByteArray>>(emptyList()) }
 
@@ -92,6 +93,7 @@ fun AddEditSongScreen(
             key = song.key ?: ""
             timeSignature = song.timeSignature ?: ""
             notes = song.notes ?: ""
+            youtubeLink = song.youtubeLink ?: ""
             sections = song.sections
             sheetMusicImages = song.sheetMusicImages
         }
@@ -119,6 +121,7 @@ fun AddEditSongScreen(
                 key = key.ifBlank { null },
                 timeSignature = timeSignature.ifBlank { null },
                 notes = notes.ifBlank { null },
+                youtubeLink = youtubeLink.ifBlank { null },
                 sections = sections,
                 sheetMusicImages = sheetMusicImages
             )
@@ -130,6 +133,7 @@ fun AddEditSongScreen(
                 key = key.ifBlank { null },
                 timeSignature = timeSignature.ifBlank { null },
                 notes = notes.ifBlank { null },
+                youtubeLink = youtubeLink.ifBlank { null },
                 sections = sections,
                 sheetMusicImages = sheetMusicImages
             )
@@ -226,6 +230,18 @@ fun AddEditSongScreen(
                     sections = sections,
                     onSectionsChanged = { sections = it },
                     customizations = customizations
+                )
+            }
+
+            // YouTube Link
+            item {
+                OutlinedTextField(
+                    value = youtubeLink,
+                    onValueChange = { youtubeLink = it },
+                    label = { Text("YouTube 링크") },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("https://youtube.com/watch?v=...") },
+                    singleLine = true
                 )
             }
 

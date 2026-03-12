@@ -3,6 +3,7 @@ package com.musicon.util
 import android.content.Context
 import android.graphics.*
 import android.graphics.pdf.PdfDocument
+import com.musicon.domain.model.PdfLayout
 import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.SectionCustomization
 import com.musicon.domain.model.SectionType
@@ -19,12 +20,16 @@ import java.util.*
  */
 object PdfDocumentGenerator {
 
-    // PDF Configuration (A4 Landscape in points: 1 point = 1/72 inch)
-    private const val PAGE_WIDTH = 842
-    private const val PAGE_HEIGHT = 595
+    // PDF Configuration (A4 in points: 1 point = 1/72 inch)
+    // Landscape
+    private const val LANDSCAPE_WIDTH = 842
+    private const val LANDSCAPE_HEIGHT = 595
+    // Portrait
+    private const val PORTRAIT_WIDTH = 595
+    private const val PORTRAIT_HEIGHT = 842
+
     private const val MARGIN = 30
     private const val COLUMN_GAP = 30
-    private val COLUMN_WIDTH = (PAGE_WIDTH - MARGIN * 3) / 2 // 391 points
 
     // Colors
     private val ACCENT_GOLD_COLOR = Color.rgb(217, 165, 33)
@@ -52,13 +57,14 @@ object PdfDocumentGenerator {
     )
 
     /**
-     * Generate setlist PDF with 2-column layout
+     * Generate setlist PDF with selected layout
      */
     fun generateSetlistPdf(
         context: Context,
         setlist: Setlist,
         songImages: Map<String, List<ByteArray>>,
-        customizations: List<SectionCustomization> = emptyList()
+        customizations: List<SectionCustomization> = emptyList(),
+        layout: PdfLayout = PdfLayout.LANDSCAPE_2_COLUMN
     ): File {
         val fileName = "${setlist.title.replace(" ", "_")}_${System.currentTimeMillis()}.pdf"
         val file = File(context.cacheDir, fileName)
@@ -72,8 +78,11 @@ object PdfDocumentGenerator {
         // Step 1: Create slots
         val slots = createSlots(setlist, songImages, customizationMap)
 
-        // Step 2: Render pages
-        renderPages(pdfDocument, setlist, slots)
+        // Step 2: Render pages based on layout
+        when (layout) {
+            PdfLayout.LANDSCAPE_2_COLUMN -> renderLandscape2Column(pdfDocument, setlist, slots)
+            PdfLayout.PORTRAIT_1_COLUMN -> renderPortrait1Column(pdfDocument, setlist, slots)
+        }
 
         // Write to file
         FileOutputStream(file).use { outputStream ->
@@ -161,24 +170,28 @@ object PdfDocumentGenerator {
     }
 
     /**
-     * Step 2: Render pages
+     * Render landscape 2-column layout
      */
-    private fun renderPages(
+    private fun renderLandscape2Column(
         pdfDocument: PdfDocument,
         setlist: Setlist,
         slots: List<Slot>
     ) {
+        val pageWidth = LANDSCAPE_WIDTH
+        val pageHeight = LANDSCAPE_HEIGHT
+        val columnWidth = (pageWidth - MARGIN * 3) / 2
+
         var slotIndex = 0
         var pageNumber = 1
 
         while (slotIndex < slots.size) {
             // Create new page
-            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
+            val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
             val page = pdfDocument.startPage(pageInfo)
             val canvas = page.canvas
 
             // Draw page header
-            drawPageHeader(canvas, setlist)
+            drawPageHeader(canvas, setlist, pageWidth, pageHeight)
 
             // Draw left slot
             if (slotIndex < slots.size) {
@@ -187,7 +200,8 @@ object PdfDocumentGenerator {
                     slot = slots[slotIndex],
                     x = MARGIN.toFloat(),
                     y = 50f,
-                    width = COLUMN_WIDTH.toFloat()
+                    width = columnWidth.toFloat(),
+                    pageHeight = pageHeight
                 )
                 slotIndex++
             }
@@ -197,9 +211,52 @@ object PdfDocumentGenerator {
                 drawSlot(
                     canvas = canvas,
                     slot = slots[slotIndex],
-                    x = (MARGIN * 2 + COLUMN_WIDTH).toFloat(),
+                    x = (MARGIN * 2 + columnWidth).toFloat(),
                     y = 50f,
-                    width = COLUMN_WIDTH.toFloat()
+                    width = columnWidth.toFloat(),
+                    pageHeight = pageHeight
+                )
+                slotIndex++
+            }
+
+            pdfDocument.finishPage(page)
+            pageNumber++
+        }
+    }
+
+    /**
+     * Render portrait 1-column layout
+     */
+    private fun renderPortrait1Column(
+        pdfDocument: PdfDocument,
+        setlist: Setlist,
+        slots: List<Slot>
+    ) {
+        val pageWidth = PORTRAIT_WIDTH
+        val pageHeight = PORTRAIT_HEIGHT
+        val contentWidth = pageWidth - MARGIN * 2
+
+        var slotIndex = 0
+        var pageNumber = 1
+
+        while (slotIndex < slots.size) {
+            // Create new page
+            val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create()
+            val page = pdfDocument.startPage(pageInfo)
+            val canvas = page.canvas
+
+            // Draw page header
+            drawPageHeader(canvas, setlist, pageWidth, pageHeight)
+
+            // Draw single slot
+            if (slotIndex < slots.size) {
+                drawSlot(
+                    canvas = canvas,
+                    slot = slots[slotIndex],
+                    x = MARGIN.toFloat(),
+                    y = 50f,
+                    width = contentWidth.toFloat(),
+                    pageHeight = pageHeight
                 )
                 slotIndex++
             }
@@ -212,7 +269,7 @@ object PdfDocumentGenerator {
     /**
      * Draw page header
      */
-    private fun drawPageHeader(canvas: Canvas, setlist: Setlist) {
+    private fun drawPageHeader(canvas: Canvas, setlist: Setlist, pageWidth: Int, pageHeight: Int) {
         val headerParts = mutableListOf<String>()
         headerParts.add(setlist.title)
 
@@ -233,8 +290,8 @@ object PdfDocumentGenerator {
             isAntiAlias = true
         }
 
-        val headerY = PAGE_HEIGHT - 20f
-        canvas.drawText(headerText, PAGE_WIDTH / 2f, headerY, paint)
+        val headerY = pageHeight - 20f
+        canvas.drawText(headerText, pageWidth / 2f, headerY, paint)
     }
 
     /**
@@ -245,9 +302,10 @@ object PdfDocumentGenerator {
         slot: Slot,
         x: Float,
         y: Float,
-        width: Float
+        width: Float,
+        pageHeight: Int
     ) {
-        var currentY = PAGE_HEIGHT - y
+        var currentY = pageHeight - y
 
         // First slot: render song info
         if (slot.isFirstSlot && slot.songInfo != null) {

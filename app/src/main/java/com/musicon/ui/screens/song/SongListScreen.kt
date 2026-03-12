@@ -13,9 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.musicon.ui.components.ListLoadingSkeleton
+import com.musicon.ui.components.FilterSheet
 import com.musicon.ui.components.SongCard
 import com.musicon.ui.components.SongCardSkeleton
+import com.musicon.ui.components.SongSortFilterBar
 import com.musicon.ui.theme.Spacing
 import java.util.UUID
 
@@ -28,6 +29,13 @@ fun SongListScreen(
 ) {
     val uiState by viewModel.listUiState.collectAsState()
     var showSearchBar by remember { mutableStateOf(false) }
+    var showFilterSheet by remember { mutableStateOf(false) }
+    val filterSheetState = rememberModalBottomSheetState()
+
+    // Find selected folder from availableFolders
+    val selectedFolder = uiState.filterState.selectedFolderId?.let { folderId ->
+        uiState.availableFolders.find { it.id == folderId }
+    }
 
     Scaffold(
         topBar = {
@@ -79,11 +87,26 @@ fun SongListScreen(
                 )
             }
 
+            // Sort/Filter Bar
+            SongSortFilterBar(
+                currentSort = uiState.sortOption,
+                onSortChange = { viewModel.updateSortOption(it) },
+                showFavoritesOnly = uiState.filterState.showFavoritesOnly,
+                onFavoritesToggle = { viewModel.toggleShowFavoritesOnly() },
+                activeFilterCount = uiState.filterState.activeFilterCount,
+                onFilterClick = { showFilterSheet = true }
+            )
+
             // Content
             when {
                 uiState.isLoading -> {
                     LazyColumn(
-                        contentPadding = PaddingValues(Spacing.lg),
+                        contentPadding = PaddingValues(
+                            start = Spacing.lg,
+                            end = Spacing.lg,
+                            top = Spacing.lg,
+                            bottom = Spacing.lg + Spacing.fabSpacing
+                        ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
                         items(5) {
@@ -129,37 +152,38 @@ fun SongListScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "곡이 없습니다",
+                                text = if (uiState.filterState.isActive) "필터 결과가 없습니다" else "곡이 없습니다",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "새 곡을 추가하여 시작하세요",
+                                text = if (uiState.filterState.isActive) "필터를 조정해 보세요" else "새 곡을 추가하여 시작하세요",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
+                            if (uiState.filterState.isActive) {
+                                TextButton(onClick = { viewModel.resetFilters() }) {
+                                    Text("필터 초기화")
+                                }
+                            }
                         }
                     }
                 }
 
                 else -> {
-                    val filteredSongs = if (uiState.searchQuery.isBlank()) {
-                        uiState.songs
-                    } else {
-                        uiState.songs.filter { song ->
-                            song.title.contains(uiState.searchQuery, ignoreCase = true) ||
-                                    song.key?.contains(uiState.searchQuery, ignoreCase = true) == true
-                        }
-                    }
-
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(Spacing.lg),
+                        contentPadding = PaddingValues(
+                            start = Spacing.lg,
+                            end = Spacing.lg,
+                            top = Spacing.lg,
+                            bottom = Spacing.lg + Spacing.fabSpacing
+                        ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
                         items(
-                            items = filteredSongs,
+                            items = uiState.songs,
                             key = { it.id }
                         ) { song ->
                             SongCard(
@@ -171,5 +195,23 @@ fun SongListScreen(
                 }
             }
         }
+    }
+
+    // Filter Bottom Sheet
+    if (showFilterSheet) {
+        FilterSheet(
+            sheetState = filterSheetState,
+            selectedTags = uiState.filterState.selectedTags,
+            availableTags = uiState.availableTags,
+            tagFilterMode = uiState.filterState.tagFilterMode,
+            selectedFolder = selectedFolder,
+            availableFolders = uiState.availableFolders,
+            onTagToggle = { viewModel.toggleTagFilter(it) },
+            onTagFilterModeChange = { viewModel.updateTagFilterMode(it) },
+            onFolderSelect = { viewModel.selectFolder(it) },
+            onApply = { viewModel.applyFilters() },
+            onReset = { viewModel.resetFilters() },
+            onDismiss = { showFilterSheet = false }
+        )
     }
 }

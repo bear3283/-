@@ -32,4 +32,8 @@ sealed class Screen(val route: String) {
 
     // Settings Screens
     object SectionCustomization : Screen("settings/section-customization")
+    object TagManagement : Screen("settings/tag-management")
+    object FolderManagement : Screen("settings/folder-management")
+    object Statistics : Screen("settings/statistics")
+    object PDFExportSettings : Screen("settings/pdf-export-settings")
 }

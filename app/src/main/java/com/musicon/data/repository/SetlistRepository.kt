@@ -83,4 +83,33 @@ class SetlistRepository @Inject constructor(
         val setlistEntity = SetlistEntity.fromDomain(setlist)
         setlistDao.deleteSetlistWithRelations(setlistEntity)
     }
+
+    suspend fun toggleFavorite(setlistId: UUID) {
+        setlistDao.toggleFavorite(setlistId.toString())
+    }
+
+    suspend fun setFavorite(setlistId: UUID, isFavorite: Boolean) {
+        setlistDao.setFavorite(setlistId.toString(), isFavorite)
+    }
+
+    suspend fun duplicateSetlist(setlist: Setlist): Setlist {
+        val newId = UUID.randomUUID()
+        val newSetlist = setlist.copy(
+            id = newId,
+            title = "${setlist.title} (복사본)",
+            createdAt = java.util.Date(),
+            updatedAt = java.util.Date(),
+            items = setlist.items.map { item ->
+                item.copy(
+                    id = UUID.randomUUID(),
+                    setlistId = newId,
+                    sections = item.sections.map { section ->
+                        section.copy(id = UUID.randomUUID())
+                    }
+                )
+            }
+        )
+        insertSetlist(newSetlist)
+        return newSetlist
+    }
 }

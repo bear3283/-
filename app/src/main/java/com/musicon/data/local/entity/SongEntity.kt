@@ -15,6 +15,9 @@ data class SongEntity(
     val key: String?,
     val timeSignature: String?,
     val notes: String?,
+    val youtubeLink: String?,
+    val folderId: String?,
+    val isFavorite: Boolean,
     val createdAt: Long,
     val updatedAt: Long
 ) {
@@ -29,6 +32,9 @@ data class SongEntity(
             key = key,
             timeSignature = timeSignature,
             notes = notes,
+            youtubeLink = youtubeLink,
+            folderId = folderId?.let { UUID.fromString(it) },
+            isFavorite = isFavorite,
             sheetMusicImages = images,
             sections = sections.map { it.toDomain() },
             createdAt = Date(createdAt),
@@ -45,6 +51,9 @@ data class SongEntity(
                 key = song.key,
                 timeSignature = song.timeSignature,
                 notes = song.notes,
+                youtubeLink = song.youtubeLink,
+                folderId = song.folderId?.toString(),
+                isFavorite = song.isFavorite,
                 createdAt = song.createdAt.time,
                 updatedAt = song.updatedAt.time
             )

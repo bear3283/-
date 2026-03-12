@@ -152,6 +152,11 @@ fun MusiconNavHost(
                     SetlistDetailScreen(
                         setlistId = it,
                         onNavigateBack = { navController.popBackStack() },
+                        onNavigateToSetlist = { newSetlistId ->
+                            navController.navigate(Screen.SetlistDetail.createRoute(newSetlistId.toString())) {
+                                popUpTo(Screen.SetlistDetail.createRoute(it.toString())) { inclusive = true }
+                            }
+                        },
                         onEditClick = { id ->
                             navController.navigate(Screen.EditSetlist.createRoute(id.toString()))
                         },
@@ -224,6 +229,18 @@ fun MusiconNavHost(
                 SettingsScreen(
                     onNavigateToSectionCustomization = {
                         navController.navigate(Screen.SectionCustomization.route)
+                    },
+                    onNavigateToTagManagement = {
+                        navController.navigate(Screen.TagManagement.route)
+                    },
+                    onNavigateToFolderManagement = {
+                        navController.navigate(Screen.FolderManagement.route)
+                    },
+                    onNavigateToStatistics = {
+                        navController.navigate(Screen.Statistics.route)
+                    },
+                    onNavigateToPDFExportSettings = {
+                        navController.navigate(Screen.PDFExportSettings.route)
                     }
                 )
             }
@@ -231,6 +248,34 @@ fun MusiconNavHost(
             // Section Customization
             composable(Screen.SectionCustomization.route) {
                 com.musicon.ui.screens.settings.SectionCustomizationScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            // Tag Management
+            composable(Screen.TagManagement.route) {
+                com.musicon.ui.screens.settings.TagManagementScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            // Folder Management
+            composable(Screen.FolderManagement.route) {
+                com.musicon.ui.screens.settings.FolderManagementScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            // Statistics
+            composable(Screen.Statistics.route) {
+                com.musicon.ui.screens.settings.StatisticsScreen(
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            // PDF Export Settings
+            composable(Screen.PDFExportSettings.route) {
+                com.musicon.ui.screens.settings.PDFExportSettingsScreen(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }

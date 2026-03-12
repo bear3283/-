@@ -3,10 +3,19 @@ package com.musicon.ui.screens.setlist
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.musicon.data.repository.SetlistRepository
 import com.musicon.data.repository.SongRepository
 import com.musicon.data.repository.SectionCustomizationRepository
+import com.musicon.data.repository.TagRepository
+import com.musicon.data.repository.FolderRepository
 import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.Song
+import com.musicon.domain.model.Tag
+import com.musicon.domain.model.Folder
+import com.musicon.domain.model.SetlistSortOption
+import com.musicon.domain.model.SetlistFilterState
+import com.musicon.domain.model.FilterMode
+import com.musicon.domain.model.PdfLayout
 import com.musicon.domain.usecase.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -21,7 +30,13 @@ import javax.inject.Inject
 data class SetlistListUiState(
     val setlists: List<Setlist> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val searchQuery: String = "",
+    val sortOption: SetlistSortOption = SetlistSortOption.NEWEST,
+    val filterState: SetlistFilterState = SetlistFilterState(),
+    val availableTags: List<Tag> = emptyList(),
+    val availableFolders: List<Folder> = emptyList(),
+    val setlistTags: Map<UUID, List<Tag>> = emptyMap()
 )
 
 data class SetlistDetailUiState(
@@ -48,7 +63,10 @@ class SetlistViewModel @Inject constructor(
     private val deleteSetlistUseCase: DeleteSetlistUseCase,
     private val getAllSongsUseCase: GetAllSongsUseCase,
     private val songRepository: SongRepository,
-    private val sectionCustomizationRepository: SectionCustomizationRepository
+    private val setlistRepository: SetlistRepository,
+    private val sectionCustomizationRepository: SectionCustomizationRepository,
+    private val tagRepository: TagRepository,
+    private val folderRepository: FolderRepository
 ) : ViewModel() {
 
     private val _listUiState = MutableStateFlow(SetlistListUiState())
@@ -60,8 +78,39 @@ class SetlistViewModel @Inject constructor(
     private val _addSongUiState = MutableStateFlow(AddSongToSetlistUiState())
     val addSongUiState: StateFlow<AddSongToSetlistUiState> = _addSongUiState.asStateFlow()
 
+    // Raw data from database
+    private val _allSetlists = MutableStateFlow<List<Setlist>>(emptyList())
+    private val _setlistTagsMap = MutableStateFlow<Map<UUID, List<Tag>>>(emptyMap())
+
     init {
         loadSetlists()
+        loadTagsAndFolders()
+    }
+
+    private fun loadTagsAndFolders() {
+        viewModelScope.launch {
+            tagRepository.getAllTags().collect { tags ->
+                _listUiState.update { it.copy(availableTags = tags) }
+            }
+        }
+        viewModelScope.launch {
+            folderRepository.getAllFolders().collect { folders ->
+                _listUiState.update { it.copy(availableFolders = folders) }
+            }
+        }
+    }
+
+    private fun loadSetlistTags(setlists: List<Setlist>) {
+        viewModelScope.launch {
+            val tagsMap = mutableMapOf<UUID, List<Tag>>()
+            setlists.forEach { setlist ->
+                tagRepository.getTagsForSetlist(setlist.id).first().let { tags ->
+                    tagsMap[setlist.id] = tags
+                }
+            }
+            _setlistTagsMap.value = tagsMap
+            _listUiState.update { it.copy(setlistTags = tagsMap) }
+        }
     }
 
     private fun loadSetlists() {
@@ -77,15 +126,67 @@ class SetlistViewModel @Inject constructor(
                     }
                 }
                 .collect { setlists ->
-                    _listUiState.update {
-                        it.copy(
-                            setlists = setlists,
-                            isLoading = false,
-                            error = null
-                        )
-                    }
+                    _allSetlists.value = setlists
+                    loadSetlistTags(setlists)
+                    updateFilteredSetlists()
+                    _listUiState.update { it.copy(isLoading = false, error = null) }
                 }
         }
+    }
+
+    private fun updateFilteredSetlists() {
+        val setlists = _allSetlists.value
+        val state = _listUiState.value
+        val setlistTags = _setlistTagsMap.value
+
+        // Apply filters
+        var filteredSetlists = setlists
+
+        // Filter by favorites
+        if (state.filterState.showFavoritesOnly) {
+            filteredSetlists = filteredSetlists.filter { it.isFavorite }
+        }
+
+        // Filter by folder
+        state.filterState.selectedFolderId?.let { folderId ->
+            filteredSetlists = filteredSetlists.filter { it.folderId == folderId }
+        }
+
+        // Filter by tags
+        if (state.filterState.selectedTags.isNotEmpty()) {
+            val selectedTagIds = state.filterState.selectedTags.map { it.id }.toSet()
+            filteredSetlists = when (state.filterState.tagFilterMode) {
+                FilterMode.OR -> filteredSetlists.filter { setlist ->
+                    val tags = setlistTags[setlist.id] ?: emptyList()
+                    tags.any { it.id in selectedTagIds }
+                }
+                FilterMode.AND -> filteredSetlists.filter { setlist ->
+                    val tags = setlistTags[setlist.id] ?: emptyList()
+                    val tagIds = tags.map { it.id }.toSet()
+                    selectedTagIds.all { it in tagIds }
+                }
+            }
+        }
+
+        // Apply search query
+        if (state.searchQuery.isNotBlank()) {
+            filteredSetlists = filteredSetlists.filter { setlist ->
+                setlist.title.contains(state.searchQuery, ignoreCase = true) ||
+                        setlist.notes?.contains(state.searchQuery, ignoreCase = true) == true
+            }
+        }
+
+        // Apply sorting
+        val sortedSetlists = when (state.sortOption) {
+            SetlistSortOption.NEWEST -> filteredSetlists.sortedByDescending { it.createdAt }
+            SetlistSortOption.OLDEST -> filteredSetlists.sortedBy { it.createdAt }
+            SetlistSortOption.TITLE_ASC -> filteredSetlists.sortedBy { it.title.lowercase() }
+            SetlistSortOption.TITLE_DESC -> filteredSetlists.sortedByDescending { it.title.lowercase() }
+            SetlistSortOption.PERFORMANCE_DATE -> filteredSetlists.sortedByDescending { it.performanceDate ?: it.createdAt }
+            SetlistSortOption.FAVORITES_FIRST -> filteredSetlists.sortedByDescending { it.isFavorite }
+        }
+
+        _listUiState.update { it.copy(setlists = sortedSetlists) }
     }
 
     fun loadSetlist(setlistId: UUID) {
@@ -193,13 +294,67 @@ class SetlistViewModel @Inject constructor(
         _addSongUiState.update { it.copy(searchQuery = query) }
     }
 
+    fun updateListSearchQuery(query: String) {
+        _listUiState.update { it.copy(searchQuery = query) }
+        updateFilteredSetlists()
+    }
+
+    fun updateSortOption(option: SetlistSortOption) {
+        _listUiState.update { it.copy(sortOption = option) }
+        updateFilteredSetlists()
+    }
+
+    fun toggleTagFilter(tag: Tag) {
+        val currentTags = _listUiState.value.filterState.selectedTags.toMutableList()
+        if (currentTags.any { it.id == tag.id }) {
+            currentTags.removeAll { it.id == tag.id }
+        } else {
+            currentTags.add(tag)
+        }
+        _listUiState.update {
+            it.copy(filterState = it.filterState.copy(selectedTags = currentTags))
+        }
+    }
+
+    fun updateTagFilterMode(mode: FilterMode) {
+        _listUiState.update {
+            it.copy(filterState = it.filterState.copy(tagFilterMode = mode))
+        }
+    }
+
+    fun selectFolder(folder: Folder?) {
+        _listUiState.update {
+            it.copy(filterState = it.filterState.copy(selectedFolderId = folder?.id))
+        }
+    }
+
+    fun toggleShowFavoritesOnly() {
+        _listUiState.update {
+            it.copy(filterState = it.filterState.copy(
+                showFavoritesOnly = !it.filterState.showFavoritesOnly
+            ))
+        }
+        updateFilteredSetlists()
+    }
+
+    fun applyFilters() {
+        updateFilteredSetlists()
+    }
+
+    fun resetFilters() {
+        _listUiState.update {
+            it.copy(filterState = SetlistFilterState())
+        }
+        updateFilteredSetlists()
+    }
+
     fun clearError() {
         _listUiState.update { it.copy(error = null) }
         _detailUiState.update { it.copy(error = null) }
         _addSongUiState.update { it.copy(error = null) }
     }
 
-    fun generatePdf(context: Context) {
+    fun generatePdf(context: Context, layout: PdfLayout = PdfLayout.LANDSCAPE_2_COLUMN) {
         viewModelScope.launch {
             val setlist = _detailUiState.value.setlist ?: return@launch
 
@@ -219,12 +374,13 @@ class SetlistViewModel @Inject constructor(
                 // Get customizations
                 val customizations = sectionCustomizationRepository.customizations.first()
 
-                // Generate PDF
+                // Generate PDF with selected layout
                 val pdfFile = PdfDocumentGenerator.generateSetlistPdf(
                     context = context,
                     setlist = setlist,
                     songImages = songImages,
-                    customizations = customizations
+                    customizations = customizations,
+                    layout = layout
                 )
 
                 _detailUiState.update {
@@ -299,6 +455,32 @@ class SetlistViewModel @Inject constructor(
             } catch (e: Exception) {
                 _detailUiState.update {
                     it.copy(error = "곡 삭제 실패: ${e.message}")
+                }
+            }
+        }
+    }
+
+    fun toggleFavorite(setlistId: UUID) {
+        viewModelScope.launch {
+            try {
+                setlistRepository.toggleFavorite(setlistId)
+            } catch (e: Exception) {
+                _listUiState.update {
+                    it.copy(error = e.message ?: "Failed to toggle favorite")
+                }
+            }
+        }
+    }
+
+    fun duplicateSetlist(onSuccess: (UUID) -> Unit) {
+        viewModelScope.launch {
+            val currentSetlist = _detailUiState.value.setlist ?: return@launch
+            try {
+                val newSetlist = setlistRepository.duplicateSetlist(currentSetlist)
+                onSuccess(newSetlist.id)
+            } catch (e: Exception) {
+                _detailUiState.update {
+                    it.copy(error = "콘티 복제 실패: ${e.message}")
                 }
             }
         }

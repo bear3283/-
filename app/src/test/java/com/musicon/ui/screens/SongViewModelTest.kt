@@ -1,6 +1,9 @@
 package com.musicon.ui.screens
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.musicon.data.repository.FolderRepository
+import com.musicon.data.repository.SongRepository
+import com.musicon.data.repository.TagRepository
 import com.musicon.domain.model.Song
 import com.musicon.domain.usecase.DeleteSongUseCase
 import com.musicon.domain.usecase.GetAllSongsUseCase
@@ -45,6 +48,9 @@ class SongViewModelTest {
     private lateinit var getSongByIdUseCase: GetSongByIdUseCase
     private lateinit var saveSongUseCase: SaveSongUseCase
     private lateinit var deleteSongUseCase: DeleteSongUseCase
+    private lateinit var songRepository: SongRepository
+    private lateinit var tagRepository: TagRepository
+    private lateinit var folderRepository: FolderRepository
     private lateinit var viewModel: SongViewModel
 
     @Before
@@ -55,6 +61,13 @@ class SongViewModelTest {
         getSongByIdUseCase = mockk()
         saveSongUseCase = mockk(relaxed = true)
         deleteSongUseCase = mockk(relaxed = true)
+        songRepository = mockk(relaxed = true)
+        tagRepository = mockk()
+        folderRepository = mockk()
+
+        // Default mock returns for repositories
+        every { tagRepository.getAllTags() } returns flowOf(emptyList())
+        every { folderRepository.getAllFolders() } returns flowOf(emptyList())
     }
 
     @After
@@ -76,7 +89,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         // Then: Songs are loaded
@@ -93,7 +109,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         // When: Search query is updated
@@ -115,7 +134,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         // When: Load song by ID
@@ -134,7 +156,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         val song = createTestSong("New Song")
@@ -154,7 +179,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         val song = createTestSong("Song to delete")
@@ -174,7 +202,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         // When: Toggle edit mode
@@ -193,7 +224,10 @@ class SongViewModelTest {
             getAllSongsUseCase,
             getSongByIdUseCase,
             saveSongUseCase,
-            deleteSongUseCase
+            deleteSongUseCase,
+            songRepository,
+            tagRepository,
+            folderRepository
         )
 
         // When: Clear errors
@@ -211,6 +245,9 @@ class SongViewModelTest {
         key = "C",
         timeSignature = "4/4",
         notes = null,
+        youtubeLink = null,
+        folderId = null,
+        isFavorite = false,
         sections = emptyList(),
         sheetMusicImages = emptyList(),
         createdAt = Date(),

@@ -32,7 +32,8 @@ data class SetlistItemEntity(
     val tempo: Int?,
     val key: String?,
     val timeSignature: String?,
-    val notes: String?
+    val notes: String?,
+    val youtubeLink: String?
 ) {
     fun toDomain(sections: List<SetlistItemSectionEntity> = emptyList()): SetlistItem {
         return SetlistItem(
@@ -45,6 +46,7 @@ data class SetlistItemEntity(
             key = key,
             timeSignature = timeSignature,
             notes = notes,
+            youtubeLink = youtubeLink,
             sections = sections.map { it.toDomain() }
         )
     }
@@ -60,7 +62,8 @@ data class SetlistItemEntity(
                 tempo = item.tempo,
                 key = item.key,
                 timeSignature = item.timeSignature,
-                notes = item.notes
+                notes = item.notes,
+                youtubeLink = item.youtubeLink
             )
         }
     }

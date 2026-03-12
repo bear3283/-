@@ -87,4 +87,12 @@ class SongRepository @Inject constructor(
         val songEntity = SongEntity.fromDomain(song)
         songDao.deleteSongWithRelations(songEntity)
     }
+
+    suspend fun toggleFavorite(songId: UUID) {
+        songDao.toggleFavorite(songId.toString())
+    }
+
+    suspend fun setFavorite(songId: UUID, isFavorite: Boolean) {
+        songDao.setFavorite(songId.toString(), isFavorite)
+    }
 }
