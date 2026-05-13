@@ -14,26 +14,60 @@ object ImageUtils {
     private const val MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
     private const val INITIAL_QUALITY = 90
     private const val MIN_QUALITY = 50
+    private const val MAX_DIMENSION = 2048
 
     /**
      * Uri에서 이미지를 읽어 ByteArray로 변환
      * 자동으로 회전 보정 및 압축 적용
+     * inSampleSize를 사용하여 OOM 방지
      */
     fun uriToByteArray(context: Context, uri: Uri): ByteArray? {
         return try {
-            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-            val bitmap = BitmapFactory.decodeStream(inputStream)
-            inputStream.close()
+            // 1단계: 이미지 크기만 읽어서 inSampleSize 계산
+            val boundsOptions = BitmapFactory.Options().apply {
+                inJustDecodeBounds = true
+            }
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                BitmapFactory.decodeStream(stream, null, boundsOptions)
+            }
+
+            // 2단계: inSampleSize를 적용하여 축소된 비트맵 디코딩
+            val decodeOptions = BitmapFactory.Options().apply {
+                inSampleSize = calculateInSampleSize(boundsOptions, MAX_DIMENSION, MAX_DIMENSION)
+                inJustDecodeBounds = false
+            }
+            val bitmap = context.contentResolver.openInputStream(uri)?.use { stream ->
+                BitmapFactory.decodeStream(stream, null, decodeOptions)
+            } ?: return null
 
             // EXIF 회전 정보 읽기
             val rotatedBitmap = handleExifRotation(context, uri, bitmap)
 
             // 압축
             compressBitmap(rotatedBitmap)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             e.printStackTrace()
             null
         }
+    }
+
+    private fun calculateInSampleSize(
+        options: BitmapFactory.Options,
+        reqWidth: Int,
+        reqHeight: Int
+    ): Int {
+        val height = options.outHeight
+        val width = options.outWidth
+        var inSampleSize = 1
+
+        if (height > reqHeight || width > reqWidth) {
+            val halfHeight = height / 2
+            val halfWidth = width / 2
+            while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
+                inSampleSize *= 2
+            }
+        }
+        return inSampleSize
     }
 
     /**

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +56,9 @@ import androidx.compose.ui.unit.dp
 import com.musicon.ui.components.PageIndicator
 import com.musicon.ui.theme.Spacing
 import com.musicon.util.ImageUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -63,17 +68,23 @@ fun SheetMusicImagePicker(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var showImageSourceDialog by remember { mutableStateOf(false) }
+    var isLoading by remember { mutableStateOf(false) }
 
     // Gallery picker launcher (images only)
     val galleryPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 10)
     ) { uris: List<Uri> ->
         if (uris.isNotEmpty()) {
-            val newImages: List<ByteArray> = uris.mapNotNull { uri: Uri ->
-                ImageUtils.uriToByteArray(context, uri)
+            coroutineScope.launch {
+                isLoading = true
+                val newImages = withContext(Dispatchers.IO) {
+                    uris.mapNotNull { uri -> ImageUtils.uriToByteArray(context, uri) }
+                }
+                onImagesChanged(images + newImages)
+                isLoading = false
             }
-            onImagesChanged(images + newImages)
         }
     }
 
@@ -82,10 +93,14 @@ fun SheetMusicImagePicker(
         contract = ActivityResultContracts.GetMultipleContents()
     ) { uris: List<Uri> ->
         if (uris.isNotEmpty()) {
-            val newImages: List<ByteArray> = uris.mapNotNull { uri: Uri ->
-                ImageUtils.uriToByteArray(context, uri)
+            coroutineScope.launch {
+                isLoading = true
+                val newImages = withContext(Dispatchers.IO) {
+                    uris.mapNotNull { uri -> ImageUtils.uriToByteArray(context, uri) }
+                }
+                onImagesChanged(images + newImages)
+                isLoading = false
             }
-            onImagesChanged(images + newImages)
         }
     }
 
@@ -127,8 +142,20 @@ fun SheetMusicImagePicker(
             }
         }
 
+        // Loading indicator
+        if (isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+
         // Full-width Image Display
-        if (images.isNotEmpty()) {
+        if (images.isNotEmpty() && !isLoading) {
             val pagerState = rememberPagerState(pageCount = { images.size })
 
             Box(
@@ -200,7 +227,7 @@ fun SheetMusicImagePicker(
                     }
                 }
             }
-        } else {
+        } else if (!isLoading) {
             // Empty State
             EmptyImageState(
                 onClick = { showImageSourceDialog = true }
