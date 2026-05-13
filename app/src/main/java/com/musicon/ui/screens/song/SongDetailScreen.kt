@@ -27,6 +27,7 @@ import com.musicon.ui.components.Badge
 import com.musicon.ui.components.FlowLayout
 import com.musicon.ui.components.PageIndicator
 import com.musicon.ui.components.SectionChip
+import com.musicon.ui.components.chord.ChordPreviewSheet
 import com.musicon.ui.components.image.SheetMusicViewer
 import com.musicon.ui.theme.Spacing
 import java.util.UUID
@@ -42,6 +43,7 @@ fun SongDetailScreen(
     val uiState by viewModel.detailUiState.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showSheetMusicViewer by remember { mutableStateOf(false) }
+    var showChordPreview by remember { mutableStateOf(false) }
     var selectedImageIndex by remember { mutableStateOf(0) }
 
     LaunchedEffect(songId) {
@@ -66,6 +68,12 @@ fun SongDetailScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showChordPreview = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Piano,
+                            contentDescription = "코드 미리 듣기"
+                        )
+                    }
                     IconButton(onClick = { uiState.song?.let { onEditClick(it.id) } }) {
                         Icon(
                             imageVector = Icons.Default.Edit,
@@ -274,13 +282,15 @@ fun SongDetailScreen(
                                                 showSheetMusicViewer = true
                                             }
                                     ) {
-                                        Image(
-                                            bitmap = bitmap.asImageBitmap(),
-                                            contentDescription = "악보 ${page + 1}",
-                                            modifier = Modifier.fillMaxWidth(),
-                                            contentScale = ContentScale.FillWidth,
-                                            alignment = Alignment.TopCenter
-                                        )
+                                        bitmap?.let {
+                                            Image(
+                                                bitmap = it.asImageBitmap(),
+                                                contentDescription = "악보 ${page + 1}",
+                                                modifier = Modifier.fillMaxWidth(),
+                                                contentScale = ContentScale.FillWidth,
+                                                alignment = Alignment.TopCenter
+                                            )
+                                        }
                                     }
                                 }
 
@@ -363,6 +373,14 @@ fun SongDetailScreen(
                 images = uiState.song!!.sheetMusicImages,
                 initialPage = selectedImageIndex,
                 onDismiss = { showSheetMusicViewer = false }
+            )
+        }
+
+        // Chord Preview Sheet
+        if (showChordPreview) {
+            ChordPreviewSheet(
+                onDismiss = { showChordPreview = false },
+                initialRoot = uiState.song?.key?.takeWhile { it.isLetter() || it == '#' || it == 'b' } ?: "C"
             )
         }
     }

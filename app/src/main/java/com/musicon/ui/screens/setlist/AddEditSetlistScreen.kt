@@ -331,7 +331,7 @@ fun AddEditSetlistScreen(
                                 viewModel.removeSongFromSetlist(item.id)
                             },
                             showSections = false,  // 편집 화면에서는 섹션 숨김
-                            modifier = Modifier.animateItemPlacement()
+                            modifier = Modifier.animateItem()
                         )
                     }
                 }
@@ -367,8 +367,10 @@ fun AddEditSetlistScreen(
                         }
                     }
                 } else {
-                    // Show selected songs
-                    val selectedSongs = addSongUiState.availableSongs.filter { it.id in newSetlistSongs }
+                    // Show selected songs in the order they were added (preserving newSetlistSongs order)
+                    val selectedSongs = newSetlistSongs.mapNotNull { id ->
+                        addSongUiState.availableSongs.find { it.id == id }
+                    }
 
                     itemsIndexed(
                         items = selectedSongs,
