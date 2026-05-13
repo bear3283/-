@@ -331,7 +331,7 @@ fun AddEditSetlistScreen(
                                 viewModel.removeSongFromSetlist(item.id)
                             },
                             showSections = false,  // 편집 화면에서는 섹션 숨김
-                            modifier = Modifier.animateItem()
+                            modifier = Modifier.animateItemPlacement()
                         )
                     }
                 }

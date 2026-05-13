@@ -225,7 +225,7 @@ fun AddEditSectionTemplateScreen(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .animateItem()
+                            .animateItemPlacement()
                     ) {
                         Row(
                             modifier = Modifier
