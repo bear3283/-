@@ -22,6 +22,7 @@ fun SetlistSongDetailCard(
     item: SetlistItem,
     index: Int,
     sheetMusicImages: List<ByteArray> = emptyList(),
+    originalSongNotes: String? = null,
     modifier: Modifier = Modifier,
     onImageClick: ((Int) -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
@@ -193,8 +194,9 @@ fun SetlistSongDetailCard(
             }
         }
 
-        // Notes section - After sheet music
-        if (!item.notes.isNullOrBlank()) {
+        // Notes section - After sheet music (fallback to original song notes if setlist item has no notes)
+        val effectiveNotes = item.notes ?: originalSongNotes
+        if (!effectiveNotes.isNullOrBlank()) {
             Card(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -208,7 +210,7 @@ fun SetlistSongDetailCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = item.notes,
+                        text = effectiveNotes,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

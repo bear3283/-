@@ -7,6 +7,7 @@ import com.musicon.domain.model.PdfLayout
 import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.SectionCustomization
 import com.musicon.domain.model.SectionType
+import com.musicon.domain.model.Song
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -63,6 +64,7 @@ object PdfDocumentGenerator {
         context: Context,
         setlist: Setlist,
         songImages: Map<String, List<ByteArray>>,
+        songs: Map<String, Song> = emptyMap(),
         customizations: List<SectionCustomization> = emptyList(),
         layout: PdfLayout = PdfLayout.LANDSCAPE_2_COLUMN
     ): File {
@@ -76,7 +78,7 @@ object PdfDocumentGenerator {
         val customizationMap = customizations.associateBy { it.type }
 
         // Step 1: Create slots
-        val slots = createSlots(setlist, songImages, customizationMap)
+        val slots = createSlots(setlist, songImages, songs, customizationMap)
 
         // Step 2: Render pages based on layout
         when (layout) {
@@ -99,6 +101,7 @@ object PdfDocumentGenerator {
     private fun createSlots(
         setlist: Setlist,
         songImages: Map<String, List<ByteArray>>,
+        songs: Map<String, Song>,
         customizationMap: Map<SectionType, SectionCustomization>
     ): List<Slot> {
         val slots = mutableListOf<Slot>()
@@ -112,6 +115,9 @@ object PdfDocumentGenerator {
                     customizationMap[section.type]?.displayText ?: section.displayLabel
                 }
 
+            // Fallback: use original song notes if setlist item has no notes
+            val effectiveNotes = item.notes ?: songs[item.originalSongId.toString()]?.notes
+
             if (images.isEmpty()) {
                 // No sheet music - info only slot
                 val songInfo = SongInfo(
@@ -119,7 +125,7 @@ object PdfDocumentGenerator {
                     key = item.key,
                     timeSignature = item.timeSignature,
                     structure = structureString,
-                    notes = item.notes
+                    notes = effectiveNotes
                 )
 
                 slots.add(
@@ -138,7 +144,7 @@ object PdfDocumentGenerator {
                     key = item.key,
                     timeSignature = item.timeSignature,
                     structure = structureString,
-                    notes = item.notes
+                    notes = effectiveNotes
                 )
 
                 slots.add(

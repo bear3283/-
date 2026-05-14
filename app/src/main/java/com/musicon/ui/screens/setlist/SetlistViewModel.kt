@@ -361,13 +361,15 @@ class SetlistViewModel @Inject constructor(
             _detailUiState.update { it.copy(pdfGenerating = true) }
 
             try {
-                // Collect song images for all items in the setlist
+                // Collect song images and song data for all items in the setlist
                 val songImages = mutableMapOf<String, List<ByteArray>>()
+                val songsMap = mutableMapOf<String, Song>()
 
                 setlist.items.forEach { item ->
                     val song = songRepository.getSongById(item.originalSongId)
                     song?.let {
                         songImages[item.originalSongId.toString()] = it.sheetMusicImages
+                        songsMap[item.originalSongId.toString()] = it
                     }
                 }
 
@@ -379,6 +381,7 @@ class SetlistViewModel @Inject constructor(
                     context = context,
                     setlist = setlist,
                     songImages = songImages,
+                    songs = songsMap,
                     customizations = customizations,
                     layout = layout
                 )

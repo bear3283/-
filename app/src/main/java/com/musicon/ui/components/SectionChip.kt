@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.musicon.domain.model.SectionCustomization
 import com.musicon.domain.model.SectionType
@@ -43,7 +44,9 @@ fun SectionChip(
             text = displayText,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = chipColor
+            color = chipColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

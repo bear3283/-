@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.musicon.data.repository.SectionCustomizationRepository
 import com.musicon.ui.components.PageIndicator
 import com.musicon.ui.components.SetlistSongDetailCard
+import com.musicon.ui.components.chord.ChordPreviewSheet
 import com.musicon.ui.screens.settings.SectionCustomizationViewModel
 import com.musicon.ui.theme.Spacing
 import com.musicon.domain.model.PdfLayout
@@ -47,6 +48,7 @@ fun SetlistDetailScreen(
     var showDuplicateDialog by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
     var showPdfLayoutDialog by remember { mutableStateOf(false) }
+    var showChordPreview by remember { mutableStateOf(false) }
     var currentSongIndex by remember { mutableStateOf(0) }
     val dateFormat = SimpleDateFormat("yyyy.MM.dd (E)", Locale.getDefault())
 
@@ -105,6 +107,16 @@ fun SetlistDetailScreen(
                     }
                 },
                 actions = {
+                    // Chord Preview
+                    IconButton(
+                        onClick = { showChordPreview = true },
+                        enabled = uiState.setlist != null
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Piano,
+                            contentDescription = "코드 미리 듣기"
+                        )
+                    }
                     // Sheet Music View
                     IconButton(
                         onClick = { onSheetMusicViewClick(currentSongIndex) },
@@ -257,7 +269,8 @@ fun SetlistDetailScreen(
                             modifier = Modifier.fillMaxSize()
                         ) { page ->
                             val item = sortedItems[page]
-                            val sheetMusicImages = uiState.songsData[item.originalSongId]?.sheetMusicImages ?: emptyList()
+                            val originalSong = uiState.songsData[item.originalSongId]
+                            val sheetMusicImages = originalSong?.sheetMusicImages ?: emptyList()
 
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
@@ -354,6 +367,7 @@ fun SetlistDetailScreen(
                                         item = item,
                                         index = page,
                                         sheetMusicImages = sheetMusicImages,
+                                        originalSongNotes = originalSong?.notes,
                                         onEditClick = {
                                             onEditSongClick(item.originalSongId)
                                         },
@@ -426,6 +440,16 @@ fun SetlistDetailScreen(
                         Text("취소")
                     }
                 }
+            )
+        }
+
+        // Chord Preview Sheet
+        if (showChordPreview) {
+            val currentItem = uiState.setlist?.items?.sortedBy { it.order }?.getOrNull(currentSongIndex)
+            val initialRoot = currentItem?.key?.takeWhile { it.isLetter() || it == '#' || it == 'b' } ?: "C"
+            ChordPreviewSheet(
+                onDismiss = { showChordPreview = false },
+                initialRoot = initialRoot
             )
         }
 

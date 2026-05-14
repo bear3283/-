@@ -73,7 +73,6 @@ private fun BottomNavigationLayout(
         bottomBar = {
             if (!shouldHideBottomBar) {
                 NavigationBar(
-                    windowInsets = WindowInsets(0.dp),
                     containerColor = navBarColor,
                     tonalElevation = 0.dp
                 ) {
@@ -129,7 +128,6 @@ private fun NavigationRailLayout(
             // Left: Navigation Rail
             NavigationRail(
                 modifier = Modifier.fillMaxHeight(),
-                windowInsets = WindowInsets(0.dp),
                 containerColor = navRailColor
             ) {
                 Spacer(Modifier.height(16.dp))
