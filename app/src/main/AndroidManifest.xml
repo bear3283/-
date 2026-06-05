@@ -24,6 +24,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- .musicon 파일을 이 앱으로 열기 (Musicon 앱 간 공유) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-musicon" />
+            </intent-filter>
+            <!-- 공유 받기 (ACTION_SEND via 카카오톡, 이메일 등) -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-musicon" />
+            </intent-filter>
         </activity>
 
         <provider

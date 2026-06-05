@@ -1,5 +1,6 @@
 package com.musicon.ui.navigation
 
+import android.net.Uri
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -7,9 +8,16 @@ import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -19,6 +27,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.musicon.ui.screens.settings.ExportImportViewModel
+import com.musicon.ui.screens.settings.ImportResultState
 import com.musicon.ui.screens.song.AddEditSongScreen
 import com.musicon.ui.screens.song.SongDetailScreen
 import com.musicon.ui.screens.song.SongListScreen
@@ -56,11 +66,70 @@ sealed class BottomNavItem(
 
 @Composable
 fun MusiconNavHost(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    pendingImportUri: Uri? = null
 ) {
+    val context = LocalContext.current
     val windowSize = rememberWindowSizeClass()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: Screen.Songs.route
+
+    // 외부에서 .musicon 파일이 들어왔을 때 처리
+    val importViewModel: ExportImportViewModel = hiltViewModel()
+    val importUiState by importViewModel.uiState.collectAsState()
+    var showImportConfirmDialog by remember { mutableStateOf(false) }
+    var pendingUri by remember { mutableStateOf(pendingImportUri) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(pendingUri) {
+        if (pendingUri != null) showImportConfirmDialog = true
+    }
+
+    LaunchedEffect(importUiState.importResult) {
+        importUiState.importResult?.let { result ->
+            val message = when (result) {
+                is ImportResultState.Success ->
+                    "가져오기 완료: 곡 ${result.songCount}개, 콘티 ${result.setlistCount}개"
+                is ImportResultState.Error ->
+                    "가져오기 실패: ${result.message}"
+            }
+            snackbarHostState.showSnackbar(message)
+            importViewModel.clearImportResult()
+        }
+    }
+
+    // 파일 가져오기 확인 다이얼로그
+    if (showImportConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showImportConfirmDialog = false
+                pendingUri = null
+            },
+            title = { Text("Musicon 파일 가져오기") },
+            text = { Text("공유받은 .musicon 파일을 가져오시겠습니까?\n기존 데이터와 병합됩니다.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingUri?.let { importViewModel.importFromUri(context, it) }
+                        showImportConfirmDialog = false
+                        pendingUri = null
+                    }
+                ) {
+                    Text("가져오기")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showImportConfirmDialog = false
+                        pendingUri = null
+                    }
+                ) {
+                    Text("취소")
+                }
+            }
+        )
+    }
 
     AdaptiveNavigationScaffold(
         windowSize = windowSize,

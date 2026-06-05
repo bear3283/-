@@ -60,12 +60,12 @@ fun SettingsScreen(
                 )
 
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "application/octet-stream"
+                    type = "application/x-musicon"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
 
-                context.startActivity(Intent.createChooser(shareIntent, "백업 파일 공유"))
+                context.startActivity(Intent.createChooser(shareIntent, "Musicon 파일 공유"))
                 exportImportViewModel.clearExportedFile()
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -217,7 +217,7 @@ fun SettingsScreen(
                 SettingsItem(
                     icon = Icons.Default.Info,
                     title = "버전",
-                    subtitle = "1.2.0",
+                    subtitle = "1.5.0",
                     onClick = null
                 )
             }
