@@ -218,6 +218,18 @@ class SongViewModel @Inject constructor(
         }
     }
 
+    fun deleteMultipleSongs(songs: List<Song>) {
+        viewModelScope.launch {
+            try {
+                songs.forEach { deleteSongUseCase(it) }
+            } catch (e: Exception) {
+                _listUiState.update {
+                    it.copy(error = e.message ?: "Failed to delete songs")
+                }
+            }
+        }
+    }
+
     fun updateSearchQuery(query: String) {
         _listUiState.update { it.copy(searchQuery = query) }
         updateFilteredSongs()

@@ -1,10 +1,13 @@
 package com.musicon.ui.screens.setlist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,34 +35,72 @@ fun SetlistListScreen(
     var showFilterSheet by remember { mutableStateOf(false) }
     val filterSheetState = rememberModalBottomSheetState()
 
-    // Find selected folder from availableFolders
+    // 다중 선택 상태
+    var selectedIds by remember { mutableStateOf(emptySet<UUID>()) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    val isInSelectionMode = selectedIds.isNotEmpty()
+
+    // 선택 모드에서 뒤로가기 → 선택 해제
+    BackHandler(enabled = isInSelectionMode) {
+        selectedIds = emptySet()
+    }
+
     val selectedFolder = uiState.filterState.selectedFolderId?.let { folderId ->
         uiState.availableFolders.find { it.id == folderId }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("콘티") },
-                actions = {
-                    IconButton(onClick = { showSearchBar = !showSearchBar }) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "검색"
-                        )
+            if (isInSelectionMode) {
+                // 선택 모드 액션바
+                TopAppBar(
+                    title = { Text("${selectedIds.size}개 선택됨") },
+                    navigationIcon = {
+                        IconButton(onClick = { selectedIds = emptySet() }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "선택 해제"
+                            )
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "삭제",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                )
+            } else {
+                TopAppBar(
+                    title = { Text("콘티") },
+                    actions = {
+                        IconButton(onClick = { showSearchBar = !showSearchBar }) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "검색"
+                            )
+                        }
                     }
-                }
-            )
+                )
+            }
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddSetlistClick,
-                containerColor = MaterialTheme.colorScheme.primary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "콘티 추가"
-                )
+            if (!isInSelectionMode) {
+                FloatingActionButton(
+                    onClick = onAddSetlistClick,
+                    containerColor = MaterialTheme.colorScheme.primary
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "콘티 추가"
+                    )
+                }
             }
         }
     ) { paddingValues ->
@@ -68,8 +109,8 @@ fun SetlistListScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Search Bar
-            if (showSearchBar) {
+            // 검색 바 (선택 모드에서는 숨김)
+            if (showSearchBar && !isInSelectionMode) {
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = { viewModel.updateListSearchQuery(it) },
@@ -87,17 +128,18 @@ fun SetlistListScreen(
                 )
             }
 
-            // Sort/Filter Bar
-            SetlistSortFilterBar(
-                currentSort = uiState.sortOption,
-                onSortChange = { viewModel.updateSortOption(it) },
-                showFavoritesOnly = uiState.filterState.showFavoritesOnly,
-                onFavoritesToggle = { viewModel.toggleShowFavoritesOnly() },
-                activeFilterCount = uiState.filterState.activeFilterCount,
-                onFilterClick = { showFilterSheet = true }
-            )
+            // 정렬/필터 바 (선택 모드에서는 숨김)
+            if (!isInSelectionMode) {
+                SetlistSortFilterBar(
+                    currentSort = uiState.sortOption,
+                    onSortChange = { viewModel.updateSortOption(it) },
+                    showFavoritesOnly = uiState.filterState.showFavoritesOnly,
+                    onFavoritesToggle = { viewModel.toggleShowFavoritesOnly() },
+                    activeFilterCount = uiState.filterState.activeFilterCount,
+                    onFilterClick = { showFilterSheet = true }
+                )
+            }
 
-            // Content
             when {
                 uiState.isLoading -> {
                     LazyColumn(
@@ -109,9 +151,7 @@ fun SetlistListScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
-                        items(4) {
-                            SetlistCardSkeleton()
-                        }
+                        items(4) { SetlistCardSkeleton() }
                     }
                 }
 
@@ -186,9 +226,25 @@ fun SetlistListScreen(
                             items = uiState.setlists,
                             key = { it.id }
                         ) { setlist ->
+                            val isSelected = setlist.id in selectedIds
                             SetlistCard(
                                 setlist = setlist,
-                                onClick = { onSetlistClick(setlist.id) }
+                                isSelected = isSelected,
+                                isInSelectionMode = isInSelectionMode,
+                                onClick = {
+                                    if (isInSelectionMode) {
+                                        selectedIds = if (isSelected) {
+                                            selectedIds - setlist.id
+                                        } else {
+                                            selectedIds + setlist.id
+                                        }
+                                    } else {
+                                        onSetlistClick(setlist.id)
+                                    }
+                                },
+                                onLongClick = {
+                                    selectedIds = selectedIds + setlist.id
+                                }
                             )
                         }
                     }
@@ -197,7 +253,33 @@ fun SetlistListScreen(
         }
     }
 
-    // Filter Bottom Sheet
+    // 삭제 확인 다이얼로그
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("콘티 삭제") },
+            text = { Text("선택한 ${selectedIds.size}개의 콘티를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val toDelete = uiState.setlists.filter { it.id in selectedIds }
+                        viewModel.deleteMultipleSetlists(toDelete)
+                        selectedIds = emptySet()
+                        showDeleteDialog = false
+                    }
+                ) {
+                    Text("삭제", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("취소")
+                }
+            }
+        )
+    }
+
+    // 필터 바텀 시트
     if (showFilterSheet) {
         FilterSheet(
             sheetState = filterSheetState,

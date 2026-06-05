@@ -1,10 +1,13 @@
 package com.musicon.ui.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,20 +20,33 @@ import com.musicon.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.*
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SetlistCard(
     setlist: Setlist,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
+    isInSelectionMode: Boolean = false,
+    onLongClick: (() -> Unit)? = null
 ) {
     val dateFormat = SimpleDateFormat("yyyy.MM.dd", Locale.getDefault())
+
+    val containerColor = if (isSelected)
+        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+    else
+        MaterialTheme.colorScheme.surface
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 0.dp else 2.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
         Row(
             modifier = Modifier
@@ -39,19 +55,31 @@ fun SetlistCard(
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Setlist Icon
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
+            // 선택 모드: 체크 아이콘, 일반 모드: 콘티 아이콘
+            if (isInSelectionMode) {
                 Icon(
-                    imageVector = Icons.Default.QueueMusic,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(IconSize.large)
-                        .padding(Spacing.sm),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                    contentDescription = if (isSelected) "선택됨" else "선택 안 됨",
+                    modifier = Modifier.size(IconSize.large),
+                    tint = if (isSelected)
+                        MaterialTheme.colorScheme.secondary
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            } else {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.QueueMusic,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(IconSize.large)
+                            .padding(Spacing.sm),
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
             }
 
             // Setlist Info
@@ -70,7 +98,6 @@ fun SetlistCard(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Performance Date
                     setlist.performanceDate?.let { date ->
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -90,13 +117,11 @@ fun SetlistCard(
                         }
                     }
 
-                    // Item Count
                     if (setlist.items.isNotEmpty()) {
                         Badge(text = "${setlist.items.size} songs")
                     }
                 }
 
-                // Notes preview
                 if (!setlist.notes.isNullOrBlank()) {
                     Text(
                         text = setlist.notes,

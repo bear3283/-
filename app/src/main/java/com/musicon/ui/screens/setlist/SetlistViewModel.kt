@@ -290,6 +290,18 @@ class SetlistViewModel @Inject constructor(
         }
     }
 
+    fun deleteMultipleSetlists(setlists: List<Setlist>) {
+        viewModelScope.launch {
+            try {
+                setlists.forEach { deleteSetlistUseCase(it) }
+            } catch (e: Exception) {
+                _listUiState.update {
+                    it.copy(error = e.message ?: "Failed to delete setlists")
+                }
+            }
+        }
+    }
+
     fun updateSearchQuery(query: String) {
         _addSongUiState.update { it.copy(searchQuery = query) }
     }

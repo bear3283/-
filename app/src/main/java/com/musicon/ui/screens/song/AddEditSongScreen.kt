@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.musicon.domain.model.Song
 import com.musicon.domain.model.SongSection
 import com.musicon.ui.components.SongStructureEditor
+import com.musicon.ui.components.TapTempoButton
 import com.musicon.ui.components.image.SheetMusicImagePicker
 import com.musicon.ui.screens.settings.SectionCustomizationViewModel
 import com.musicon.ui.theme.Spacing
@@ -334,9 +336,35 @@ private fun TempoPickerDialog(
         title = { Text("템포 선택") },
         text = {
             Column(
-                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
             ) {
+                // 탭 템포 버튼 + 안내 문구
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    TapTempoButton(
+                        onBpmCommit = { selectedTempo = it },
+                        size = 56.dp
+                    )
+                    Column {
+                        Text(
+                            text = "탭 템포",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "리듬에 맞춰 탭하면 자동 측정",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(Spacing.md))
+
                 Text(
                     text = "$selectedTempo BPM",
                     style = MaterialTheme.typography.headlineMedium,
@@ -344,7 +372,7 @@ private fun TempoPickerDialog(
                 )
                 Spacer(modifier = Modifier.height(Spacing.md))
                 TempoWheelPicker(
-                    initialValue = initialTempo,
+                    value = selectedTempo,
                     onValueChange = { selectedTempo = it }
                 )
             }
@@ -364,7 +392,7 @@ private fun TempoPickerDialog(
 
 @Composable
 private fun TempoWheelPicker(
-    initialValue: Int,
+    value: Int,
     onValueChange: (Int) -> Unit
 ) {
     AndroidView(
@@ -372,11 +400,18 @@ private fun TempoWheelPicker(
             android.widget.NumberPicker(context).apply {
                 minValue = Song.MIN_TEMPO
                 maxValue = Song.MAX_TEMPO
-                value = initialValue.coerceIn(Song.MIN_TEMPO, Song.MAX_TEMPO)
+                this.value = value.coerceIn(Song.MIN_TEMPO, Song.MAX_TEMPO)
                 wrapSelectorWheel = false
                 setOnValueChangedListener { _, _, newVal ->
                     onValueChange(newVal)
                 }
+            }
+        },
+        update = { picker ->
+            // 탭 템포로 값이 변경될 때 NumberPicker도 동기화
+            val clamped = value.coerceIn(Song.MIN_TEMPO, Song.MAX_TEMPO)
+            if (picker.value != clamped) {
+                picker.value = clamped
             }
         },
         modifier = Modifier
