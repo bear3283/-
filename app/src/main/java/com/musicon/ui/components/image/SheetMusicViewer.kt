@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -33,13 +35,13 @@ fun SheetMusicViewer(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("악보 ${pagerState.currentPage + 1} / ${images.size}")
+                    Text(stringResource(R.string.sheet_pager, pagerState.currentPage + 1, images.size))
                 },
                 navigationIcon = {
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "닫기"
+                            contentDescription = stringResource(R.string.action_close)
                         )
                     }
                 },
@@ -64,7 +66,7 @@ fun SheetMusicViewer(
             ) { page ->
                 ZoomableImage(
                     imageData = images[page],
-                    contentDescription = "악보 ${page + 1}"
+                    contentDescription = stringResource(R.string.sheet_music_indexed, page + 1)
                 )
             }
 

@@ -30,7 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.Tag
 import com.musicon.ui.theme.Spacing
 
@@ -62,14 +64,14 @@ fun TagSelectionSheet(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = "태그 선택",
+                text = stringResource(R.string.select_tag),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(bottom = Spacing.md)
             )
 
             if (availableTags.isEmpty() && !showCreateForm) {
                 Text(
-                    text = "태그가 없습니다. 새 태그를 만들어보세요!",
+                    text = stringResource(R.string.no_tags_create),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = Spacing.md)
@@ -98,20 +100,20 @@ fun TagSelectionSheet(
                     verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Text(
-                        text = "새 태그 만들기",
+                        text = stringResource(R.string.create_tag),
                         style = MaterialTheme.typography.titleMedium
                     )
 
                     OutlinedTextField(
                         value = newTagName,
                         onValueChange = { newTagName = it },
-                        label = { Text("태그 이름") },
+                        label = { Text(stringResource(R.string.tag_name)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
 
                     Text(
-                        text = "색상 선택",
+                        text = stringResource(R.string.color_select),
                         style = MaterialTheme.typography.bodyMedium
                     )
 
@@ -132,7 +134,7 @@ fun TagSelectionSheet(
                             },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("취소")
+                            Text(stringResource(R.string.action_cancel))
                         }
 
                         Button(
@@ -147,7 +149,7 @@ fun TagSelectionSheet(
                             enabled = newTagName.isNotBlank(),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("생성")
+                            Text(stringResource(R.string.create))
                         }
                     }
                 }
@@ -161,7 +163,7 @@ fun TagSelectionSheet(
                         contentDescription = null,
                         modifier = Modifier.padding(end = Spacing.xs)
                     )
-                    Text("새 태그 만들기")
+                    Text(stringResource(R.string.create_tag))
                 }
             }
         }

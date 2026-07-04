@@ -1,6 +1,8 @@
 package com.musicon.ui.screens.setlist
 
 import android.content.Context
+import com.musicon.ui.screens.settings.pdfExportDataStore
+import com.musicon.ui.screens.settings.PDFExportSettingsViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.musicon.data.repository.SetlistRepository
@@ -9,6 +11,8 @@ import com.musicon.data.repository.SectionCustomizationRepository
 import com.musicon.data.repository.TagRepository
 import com.musicon.data.repository.FolderRepository
 import com.musicon.domain.model.Setlist
+import com.musicon.domain.model.SetlistItemSection
+import com.musicon.domain.model.SongSection
 import com.musicon.domain.model.Song
 import com.musicon.domain.model.Tag
 import com.musicon.domain.model.Folder
@@ -278,6 +282,24 @@ class SetlistViewModel @Inject constructor(
         }
     }
 
+    /** 콘티 상세에서 특정 곡(아이템)의 구조를 곡 상세처럼 인라인 편집 → 저장. */
+    fun updateItemSections(itemId: UUID, newSections: List<SongSection>) {
+        val setlist = _detailUiState.value.setlist ?: return
+        val converted = newSections.mapIndexed { idx, s ->
+            SetlistItemSection(
+                setlistItemId = itemId,
+                type = s.type,
+                order = idx,
+                customLabel = s.customLabel,
+                customName = s.customName
+            )
+        }
+        val updatedItems = setlist.items.map { item ->
+            if (item.id == itemId) item.copy(sections = converted) else item
+        }
+        saveSetlist(setlist.copy(items = updatedItems), isUpdate = true)
+    }
+
     fun deleteSetlist(setlist: Setlist) {
         viewModelScope.launch {
             try {
@@ -388,6 +410,11 @@ class SetlistViewModel @Inject constructor(
                 // Get customizations
                 val customizations = sectionCustomizationRepository.customizations.first()
 
+                // PDF 설정: 전체 글자 크기 배율 읽기(설정 화면과 동일 DataStore)
+                val textScale = context.pdfExportDataStore.data.first()[
+                    PDFExportSettingsViewModel.KEY_TEXT_SCALE
+                ] ?: 1f
+
                 // Generate PDF with selected layout
                 val pdfFile = PdfDocumentGenerator.generateSetlistPdf(
                     context = context,
@@ -395,7 +422,8 @@ class SetlistViewModel @Inject constructor(
                     songImages = songImages,
                     songs = songsMap,
                     customizations = customizations,
-                    layout = layout
+                    layout = layout,
+                    textScale = textScale
                 )
 
                 _detailUiState.update {

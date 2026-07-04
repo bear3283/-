@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.ViewModel
@@ -17,7 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private val Context.pdfExportDataStore: DataStore<Preferences> by preferencesDataStore(name = "pdf_export_settings")
+// internal: 콘티 PDF 생성 시 SetlistViewModel에서도 동일 DataStore를 읽기 위함(단일 인스턴스 유지)
+internal val Context.pdfExportDataStore: DataStore<Preferences> by preferencesDataStore(name = "pdf_export_settings")
 
 data class PDFExportSettingsUiState(
     val includeSetlistTitle: Boolean = true,
@@ -28,7 +30,8 @@ data class PDFExportSettingsUiState(
     val includeTempo: Boolean = true,
     val includeTimeSignature: Boolean = true,
     val includeSongStructure: Boolean = true,
-    val includeSongNotes: Boolean = true
+    val includeSongNotes: Boolean = true,
+    val textScale: Float = 1.0f   // 전체 글자 크기 배율(0.8~1.5)
 )
 
 @HiltViewModel
@@ -46,6 +49,7 @@ class PDFExportSettingsViewModel @Inject constructor(
         val KEY_INCLUDE_TIME_SIGNATURE = booleanPreferencesKey("include_time_signature")
         val KEY_INCLUDE_SONG_STRUCTURE = booleanPreferencesKey("include_song_structure")
         val KEY_INCLUDE_SONG_NOTES = booleanPreferencesKey("include_song_notes")
+        val KEY_TEXT_SCALE = floatPreferencesKey("text_scale")
     }
 
     val uiState: StateFlow<PDFExportSettingsUiState> = context.pdfExportDataStore.data
@@ -59,7 +63,8 @@ class PDFExportSettingsViewModel @Inject constructor(
                 includeTempo = prefs[KEY_INCLUDE_TEMPO] ?: true,
                 includeTimeSignature = prefs[KEY_INCLUDE_TIME_SIGNATURE] ?: true,
                 includeSongStructure = prefs[KEY_INCLUDE_SONG_STRUCTURE] ?: true,
-                includeSongNotes = prefs[KEY_INCLUDE_SONG_NOTES] ?: true
+                includeSongNotes = prefs[KEY_INCLUDE_SONG_NOTES] ?: true,
+                textScale = prefs[KEY_TEXT_SCALE] ?: 1.0f
             )
         }
         .stateIn(
@@ -122,9 +127,16 @@ class PDFExportSettingsViewModel @Inject constructor(
         }
     }
 
+    fun setTextScale(value: Float) {
+        viewModelScope.launch {
+            context.pdfExportDataStore.edit { it[KEY_TEXT_SCALE] = value }
+        }
+    }
+
     fun resetToDefaults() {
         viewModelScope.launch {
             context.pdfExportDataStore.edit { prefs ->
+                prefs[KEY_TEXT_SCALE] = 1.0f
                 prefs[KEY_INCLUDE_SETLIST_TITLE] = true
                 prefs[KEY_INCLUDE_PERFORMANCE_DATE] = true
                 prefs[KEY_INCLUDE_SONG_NUMBER] = true

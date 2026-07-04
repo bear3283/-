@@ -10,9 +10,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.domain.model.SectionTemplate
 import com.musicon.ui.components.SectionTemplateCard
 import com.musicon.ui.theme.Spacing
@@ -32,12 +34,12 @@ fun SectionTemplateListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("세트 관리") },
+                title = { Text(stringResource(R.string.template_management)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -50,7 +52,7 @@ fun SectionTemplateListScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "세트 추가"
+                    contentDescription = stringResource(R.string.template_add)
                 )
             }
         }
@@ -84,7 +86,7 @@ fun SectionTemplateListScreen(
                             color = MaterialTheme.colorScheme.error
                         )
                         Button(onClick = { viewModel.clearError() }) {
-                            Text("다시 시도")
+                            Text(stringResource(R.string.action_retry))
                         }
                     }
                 }
@@ -109,12 +111,12 @@ fun SectionTemplateListScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "섹션 세트가 없습니다",
+                            text = stringResource(R.string.no_templates),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "자주 사용하는 섹션 구성을 세트로 저장하세요",
+                            text = stringResource(R.string.template_empty_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -149,8 +151,8 @@ fun SectionTemplateListScreen(
         templateToDelete?.let { template ->
             AlertDialog(
                 onDismissRequest = { templateToDelete = null },
-                title = { Text("세트 삭제") },
-                text = { Text("'${template.name}' 세트를 삭제하시겠습니까?") },
+                title = { Text(stringResource(R.string.template_delete)) },
+                text = { Text(stringResource(R.string.delete_template_confirm, template.name)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -158,12 +160,12 @@ fun SectionTemplateListScreen(
                             templateToDelete = null
                         }
                     ) {
-                        Text("삭제")
+                        Text(stringResource(R.string.action_delete))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { templateToDelete = null }) {
-                        Text("취소")
+                        Text(stringResource(R.string.action_cancel))
                     }
                 }
             )

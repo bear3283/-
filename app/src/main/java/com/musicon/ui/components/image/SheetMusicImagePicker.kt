@@ -48,6 +48,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.musicon.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -115,7 +117,7 @@ fun SheetMusicImagePicker(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "악보 이미지",
+                text = stringResource(R.string.sheet_music_images),
                 style = MaterialTheme.typography.titleMedium
             )
             Row(
@@ -124,7 +126,7 @@ fun SheetMusicImagePicker(
             ) {
                 if (images.isNotEmpty()) {
                     Text(
-                        text = "${images.size}개",
+                        text = stringResource(R.string.sheet_count, images.size),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -135,7 +137,7 @@ fun SheetMusicImagePicker(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "이미지 추가",
+                        contentDescription = stringResource(R.string.add_image),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -182,7 +184,7 @@ fun SheetMusicImagePicker(
                             bitmap?.let {
                                 Image(
                                     bitmap = it.asImageBitmap(),
-                                    contentDescription = "악보 ${page + 1}",
+                                    contentDescription = stringResource(R.string.sheet_music_indexed, page + 1),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(Spacing.md))
@@ -208,7 +210,7 @@ fun SheetMusicImagePicker(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "삭제",
+                                    contentDescription = stringResource(R.string.action_delete),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -239,14 +241,14 @@ fun SheetMusicImagePicker(
     if (showImageSourceDialog) {
         AlertDialog(
             onDismissRequest = { showImageSourceDialog = false },
-            title = { Text("이미지 추가") },
+            title = { Text(stringResource(R.string.add_image)) },
             text = {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     ListItem(
-                        headlineContent = { Text("갤러리에서 선택") },
-                        supportingContent = { Text("사진 앱의 이미지 선택") },
+                        headlineContent = { Text(stringResource(R.string.select_from_gallery)) },
+                        supportingContent = { Text(stringResource(R.string.select_from_gallery_desc)) },
                         leadingContent = {
                             Icon(
                                 imageVector = Icons.Default.Image,
@@ -262,8 +264,8 @@ fun SheetMusicImagePicker(
                     )
                     Divider()
                     ListItem(
-                        headlineContent = { Text("파일에서 선택") },
-                        supportingContent = { Text("모든 파일에서 이미지 선택") },
+                        headlineContent = { Text(stringResource(R.string.select_from_files)) },
+                        supportingContent = { Text(stringResource(R.string.select_from_files_desc)) },
                         leadingContent = {
                             Icon(
                                 imageVector = Icons.Default.Folder,
@@ -280,7 +282,7 @@ fun SheetMusicImagePicker(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showImageSourceDialog = false }) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -319,12 +321,12 @@ private fun EmptyImageState(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "악보 이미지 추가",
+                    text = stringResource(R.string.add_sheet_image),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "갤러리 또는 파일에서 선택",
+                    text = stringResource(R.string.select_from_gallery_or_files),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

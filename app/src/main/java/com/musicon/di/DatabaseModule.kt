@@ -416,6 +416,28 @@ object DatabaseModule {
         songDao.insertSongWithSections(song4, song4Sections, emptyList())
         songDao.insertSongWithSections(song5, song5Sections, emptyList())
 
+        // 콘티 항목에 원곡 구조 복사(iOS와 동일) — 콘티에 담은 곡의 구조를 함께 보관해 상세·PDF에 순서가 표시됨
+        val songSectionsById = mapOf(
+            song1Id to song1Sections,
+            song2Id to song2Sections,
+            song3Id to song3Sections,
+            song4Id to song4Sections,
+            song5Id to song5Sections
+        )
+        fun sectionsForItems(items: List<SetlistItemEntity>): List<SetlistItemSectionEntity> =
+            items.flatMap { item ->
+                (songSectionsById[item.originalSongId] ?: emptyList()).map { ss ->
+                    SetlistItemSectionEntity(
+                        id = UUID.randomUUID().toString(),
+                        setlistItemId = item.id,
+                        typeCode = ss.typeCode,
+                        order = ss.order,
+                        customLabel = ss.customLabel,
+                        customName = ss.customName
+                    )
+                }
+            }
+
         // Create dummy setlists
         val setlist1Id = UUID.randomUUID().toString()
         val setlist1 = SetlistEntity(
@@ -559,9 +581,9 @@ object DatabaseModule {
         )
 
         // Insert setlists with items
-        setlistDao.insertSetlistWithItems(setlist1, setlist1Items, emptyList())
-        setlistDao.insertSetlistWithItems(setlist2, setlist2Items, emptyList())
-        setlistDao.insertSetlistWithItems(setlist3, setlist3Items, emptyList())
+        setlistDao.insertSetlistWithItems(setlist1, setlist1Items, sectionsForItems(setlist1Items))
+        setlistDao.insertSetlistWithItems(setlist2, setlist2Items, sectionsForItems(setlist2Items))
+        setlistDao.insertSetlistWithItems(setlist3, setlist3Items, sectionsForItems(setlist3Items))
 
         database.close()
     }

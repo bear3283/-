@@ -26,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.SetlistSortOption
 import com.musicon.domain.model.SongSortOption
 import com.musicon.ui.theme.Spacing
@@ -56,7 +58,7 @@ fun SongSortFilterBar(
         FilterChip(
             selected = false,
             onClick = { showSortMenu = true },
-            label = { Text(currentSort.displayName) },
+            label = { Text(stringResource(currentSort.displayNameRes)) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Sort,
@@ -72,7 +74,7 @@ fun SongSortFilterBar(
         ) {
             SongSortOption.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.displayName) },
+                    text = { Text(stringResource(option.displayNameRes)) },
                     onClick = {
                         onSortChange(option)
                         showSortMenu = false
@@ -88,7 +90,7 @@ fun SongSortFilterBar(
         FilterChip(
             selected = showFavoritesOnly,
             onClick = onFavoritesToggle,
-            label = { Text("즐겨찾기") },
+            label = { Text(stringResource(R.string.favorites)) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Star,
@@ -107,8 +109,8 @@ fun SongSortFilterBar(
             onClick = onFilterClick,
             label = {
                 Text(
-                    if (activeFilterCount > 0) "필터 ($activeFilterCount)"
-                    else "필터"
+                    if (activeFilterCount > 0) stringResource(R.string.filter_count, activeFilterCount)
+                    else stringResource(R.string.filter)
                 )
             },
             leadingIcon = {
@@ -150,7 +152,7 @@ fun SetlistSortFilterBar(
         FilterChip(
             selected = false,
             onClick = { showSortMenu = true },
-            label = { Text(currentSort.displayName) },
+            label = { Text(stringResource(currentSort.displayNameRes)) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Sort,
@@ -166,7 +168,7 @@ fun SetlistSortFilterBar(
         ) {
             SetlistSortOption.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.displayName) },
+                    text = { Text(stringResource(option.displayNameRes)) },
                     onClick = {
                         onSortChange(option)
                         showSortMenu = false
@@ -182,7 +184,7 @@ fun SetlistSortFilterBar(
         FilterChip(
             selected = showFavoritesOnly,
             onClick = onFavoritesToggle,
-            label = { Text("즐겨찾기") },
+            label = { Text(stringResource(R.string.favorites)) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Star,
@@ -201,8 +203,8 @@ fun SetlistSortFilterBar(
             onClick = onFilterClick,
             label = {
                 Text(
-                    if (activeFilterCount > 0) "필터 ($activeFilterCount)"
-                    else "필터"
+                    if (activeFilterCount > 0) stringResource(R.string.filter_count, activeFilterCount)
+                    else stringResource(R.string.filter)
                 )
             },
             leadingIcon = {

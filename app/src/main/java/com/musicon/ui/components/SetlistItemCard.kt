@@ -7,8 +7,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.SetlistItem
 import com.musicon.ui.theme.Spacing
 
@@ -112,7 +114,7 @@ fun SetlistItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowUp,
-                            contentDescription = "위로 이동",
+                            contentDescription = stringResource(R.string.move_up_item),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -126,7 +128,7 @@ fun SetlistItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = "아래로 이동",
+                            contentDescription = stringResource(R.string.move_down_item),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -140,7 +142,7 @@ fun SetlistItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "삭제",
+                            contentDescription = stringResource(R.string.action_delete),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }

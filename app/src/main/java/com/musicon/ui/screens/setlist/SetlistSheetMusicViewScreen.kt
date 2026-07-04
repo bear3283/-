@@ -18,9 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.ui.components.Badge
 import com.musicon.ui.components.FlowLayout
 import com.musicon.ui.components.PageIndicator
@@ -94,7 +96,7 @@ fun SetlistSheetMusicViewScreen(
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "닫기",
+                contentDescription = stringResource(R.string.action_close),
                 tint = Color.White
             )
         }
@@ -163,7 +165,7 @@ private fun SheetMusicPage(
                         bitmap?.let {
                             Image(
                                 bitmap = it.asImageBitmap(),
-                                contentDescription = "악보 ${imageIndex + 1}",
+                                contentDescription = stringResource(R.string.sheet_music_indexed, imageIndex + 1),
                                 modifier = Modifier.fillMaxWidth(),
                                 contentScale = ContentScale.FillWidth,
                                 alignment = Alignment.TopCenter
@@ -205,7 +207,7 @@ private fun SongInfoOnly(
         Spacer(modifier = Modifier.height(Spacing.xl))
 
         Text(
-            text = "악보가 없습니다",
+            text = stringResource(R.string.no_sheet_music),
             style = MaterialTheme.typography.titleLarge,
             color = Color.White.copy(alpha = 0.6f)
         )

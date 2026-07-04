@@ -78,8 +78,10 @@ class MusiconImporter(private val context: Context) {
             // Check for single song
             zipData["song.json"]?.let { songJson ->
                 val songData = json.decodeFromString<SongExportData>(String(songJson))
+                // 단일 곡 내보내기는 images/sheet_N.jpg(ID 폴더 없음) 형식이므로
+                // ID 폴더 형식이 비면 기본 형식으로 폴백
                 val images = extractImagesForSong(songData.id, zipData)
-                    ?: extractImagesDefault(zipData)
+                    .ifEmpty { extractImagesDefault(zipData) }
                 songs.add(songData.toSong(images))
             }
 

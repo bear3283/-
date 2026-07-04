@@ -24,9 +24,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,12 +42,12 @@ fun StatisticsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("통계") },
+                title = { Text(stringResource(R.string.statistics)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -62,7 +64,7 @@ fun StatisticsScreen(
             // Summary Card
             item {
                 Text(
-                    text = "요약",
+                    text = stringResource(R.string.summary),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(bottom = Spacing.sm)
@@ -81,15 +83,15 @@ fun StatisticsScreen(
                     ) {
                         StatSummaryItem(
                             count = uiState.songCount,
-                            label = "전체 곡"
+                            label = stringResource(R.string.total_songs)
                         )
                         StatSummaryItem(
                             count = uiState.setlistCount,
-                            label = "전체 콘티"
+                            label = stringResource(R.string.total_setlists)
                         )
                         StatSummaryItem(
                             count = uiState.tagCount,
-                            label = "태그"
+                            label = stringResource(R.string.label_tag)
                         )
                     }
                 }
@@ -98,7 +100,7 @@ fun StatisticsScreen(
             // Detail Section
             item {
                 Text(
-                    text = "상세 통계",
+                    text = stringResource(R.string.detailed_stats),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(bottom = Spacing.sm)
@@ -113,12 +115,12 @@ fun StatisticsScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
                         StatDetailRow(
-                            label = "악보 이미지 수",
-                            value = "${uiState.sheetMusicCount}장"
+                            label = stringResource(R.string.sheet_image_count),
+                            value = stringResource(R.string.count_pages, uiState.sheetMusicCount)
                         )
                         StatDetailRow(
-                            label = "섹션 총 개수",
-                            value = "${uiState.sectionCount}개"
+                            label = stringResource(R.string.section_total_count),
+                            value = stringResource(R.string.sheet_count, uiState.sectionCount)
                         )
                     }
                 }

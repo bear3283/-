@@ -40,10 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.domain.model.Song
 import com.musicon.domain.model.SongSection
 import com.musicon.ui.components.SongStructureEditor
@@ -61,6 +64,8 @@ fun AddEditSongScreen(
     viewModel: SongViewModel = hiltViewModel(),
     sectionCustomizationViewModel: SectionCustomizationViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
+
     // Generate stable song ID for new songs
     val stableSongId = remember { songId ?: UUID.randomUUID() }
 
@@ -106,13 +111,13 @@ fun AddEditSongScreen(
         tempoError = null
 
         if (title.isBlank()) {
-            titleError = "제목을 입력하세요"
+            titleError = context.getString(R.string.title_hint)
             return
         }
 
         val tempoInt = tempo.toIntOrNull()
         if (tempo.isNotBlank() && (tempoInt == null || tempoInt !in Song.MIN_TEMPO..Song.MAX_TEMPO)) {
-            tempoError = "템포는 ${Song.MIN_TEMPO}~${Song.MAX_TEMPO} 사이여야 합니다"
+            tempoError = context.getString(R.string.tempo_range, Song.MIN_TEMPO, Song.MAX_TEMPO)
             return
         }
 
@@ -148,12 +153,12 @@ fun AddEditSongScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditMode) "곡 편집" else "새 곡 추가") },
+                title = { Text(if (isEditMode) stringResource(R.string.edit_song) else stringResource(R.string.new_song)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -161,7 +166,7 @@ fun AddEditSongScreen(
                     IconButton(onClick = { validateAndSave() }) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "저장"
+                            contentDescription = stringResource(R.string.action_save)
                         )
                     }
                 }
@@ -183,7 +188,7 @@ fun AddEditSongScreen(
                         title = it
                         titleError = null
                     },
-                    label = { Text("곡 제목 *") },
+                    label = { Text(stringResource(R.string.song_title_required)) },
                     modifier = Modifier.fillMaxWidth(),
                     isError = titleError != null,
                     supportingText = titleError?.let { { Text(it) } },
@@ -240,7 +245,7 @@ fun AddEditSongScreen(
                 OutlinedTextField(
                     value = youtubeLink,
                     onValueChange = { youtubeLink = it },
-                    label = { Text("YouTube 링크") },
+                    label = { Text(stringResource(R.string.youtube_link)) },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("https://youtube.com/watch?v=...") },
                     singleLine = true
@@ -260,11 +265,11 @@ fun AddEditSongScreen(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("노트") },
+                    label = { Text(stringResource(R.string.label_notes)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = Spacing.xxl * 4),
-                    placeholder = { Text("메모를 입력하세요...") },
+                    placeholder = { Text(stringResource(R.string.notes_hint)) },
                     maxLines = 8
                 )
             }
@@ -272,7 +277,7 @@ fun AddEditSongScreen(
             // Help Text
             item {
                 Text(
-                    text = "* 필수 항목",
+                    text = stringResource(R.string.required_fields),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -295,7 +300,7 @@ fun TempoPickerField(
     OutlinedTextField(
         value = if (value.isBlank()) "" else "$value BPM",
         onValueChange = { },
-        label = { Text("템포") },
+        label = { Text(stringResource(R.string.label_tempo)) },
         modifier = modifier
             .fillMaxWidth()
             .clickable { showDialog = true },
@@ -333,7 +338,7 @@ private fun TempoPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("템포 선택") },
+        title = { Text(stringResource(R.string.tempo_select)) },
         text = {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -351,12 +356,12 @@ private fun TempoPickerDialog(
                     )
                     Column {
                         Text(
-                            text = "탭 템포",
+                            text = stringResource(R.string.tap_tempo),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "리듬에 맞춰 탭하면 자동 측정",
+                            text = stringResource(R.string.tap_tempo_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -379,12 +384,12 @@ private fun TempoPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(selectedTempo) }) {
-                Text("확인")
+                Text(stringResource(R.string.action_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("취소")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -442,7 +447,7 @@ fun KeyPickerField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text("키") },
+            label = { Text(stringResource(R.string.label_key)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(),
@@ -491,7 +496,7 @@ fun TimeSignaturePickerField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text("박자") },
+            label = { Text(stringResource(R.string.label_time_signature)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(),

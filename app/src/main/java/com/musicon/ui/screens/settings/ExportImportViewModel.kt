@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.UUID
 import javax.inject.Inject
 
 data class ExportImportUiState(
@@ -85,37 +86,52 @@ class ExportImportViewModel @Inject constructor(
 
                 when (result) {
                     is MusiconImporter.ImportResult.Success -> {
-                        // Save imported songs
+                        // 기존 제목 수집 — 이름 충돌 시 "(N)"을 붙여 덮어쓰지 않고 항상 새로 추가
+                        val usedSongTitles = getAllSongsUseCase().first().map { it.title }.toMutableSet()
+                        val usedSetlistTitles = getAllSetlistsUseCase().first().map { it.title }.toMutableSet()
+
+                        // Save imported songs — 항상 새 ID로 추가(덮어쓰기 방지)
                         var savedSongs = 0
                         result.songs.forEach { song ->
+                            val newTitle = uniqueTitle(song.title, usedSongTitles)
+                            usedSongTitles.add(newTitle)
+                            val newId = UUID.randomUUID()
+                            val copy = song.copy(
+                                id = newId,
+                                title = newTitle,
+                                sections = song.sections.map { it.copy(id = UUID.randomUUID(), songId = newId) }
+                            )
                             try {
-                                saveSongUseCase(song, isUpdate = false)
+                                saveSongUseCase(copy, isUpdate = false)
                                 savedSongs++
                             } catch (e: Exception) {
-                                // Song might already exist, try update
-                                try {
-                                    saveSongUseCase(song, isUpdate = true)
-                                    savedSongs++
-                                } catch (e2: Exception) {
-                                    // Skip if both fail
-                                }
+                                // Skip if save fails
                             }
                         }
 
-                        // Save imported setlists
+                        // Save imported setlists — 항상 새 ID로 추가(덮어쓰기 방지)
                         var savedSetlists = 0
                         result.setlists.forEach { setlist ->
+                            val newTitle = uniqueTitle(setlist.title, usedSetlistTitles)
+                            usedSetlistTitles.add(newTitle)
+                            val newSetlistId = UUID.randomUUID()
+                            val copy = setlist.copy(
+                                id = newSetlistId,
+                                title = newTitle,
+                                items = setlist.items.map { item ->
+                                    val newItemId = UUID.randomUUID()
+                                    item.copy(
+                                        id = newItemId,
+                                        setlistId = newSetlistId,
+                                        sections = item.sections.map { it.copy(id = UUID.randomUUID(), setlistItemId = newItemId) }
+                                    )
+                                }
+                            )
                             try {
-                                saveSetlistUseCase(setlist, isUpdate = false)
+                                saveSetlistUseCase(copy, isUpdate = false)
                                 savedSetlists++
                             } catch (e: Exception) {
-                                // Setlist might already exist, try update
-                                try {
-                                    saveSetlistUseCase(setlist, isUpdate = true)
-                                    savedSetlists++
-                                } catch (e2: Exception) {
-                                    // Skip if both fail
-                                }
+                                // Skip if save fails
                             }
                         }
 
@@ -144,6 +160,14 @@ class ExportImportViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    // 이름 충돌 시 "제목 (1)", "제목 (2)" ... 로 고유 제목 생성
+    private fun uniqueTitle(base: String, used: Set<String>): String {
+        if (base !in used) return base
+        var n = 1
+        while ("$base ($n)" in used) n++
+        return "$base ($n)"
     }
 
     fun clearExportedFile() {

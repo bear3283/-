@@ -12,8 +12,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.Setlist
 import com.musicon.ui.theme.IconSize
 import com.musicon.ui.theme.Spacing
@@ -59,7 +61,7 @@ fun SetlistCard(
             if (isInSelectionMode) {
                 Icon(
                     imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                    contentDescription = if (isSelected) "선택됨" else "선택 안 됨",
+                    contentDescription = if (isSelected) stringResource(R.string.selected) else stringResource(R.string.not_selected),
                     modifier = Modifier.size(IconSize.large),
                     tint = if (isSelected)
                         MaterialTheme.colorScheme.secondary

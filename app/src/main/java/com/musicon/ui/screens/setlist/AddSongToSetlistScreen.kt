@@ -12,6 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.musicon.R
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.musicon.domain.model.SetlistItem
@@ -59,12 +61,12 @@ fun AddSongToSetlistScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("곡 추가") },
+                title = { Text(stringResource(R.string.add_song)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -73,7 +75,7 @@ fun AddSongToSetlistScreen(
                         IconButton(onClick = { addSelectedSongs() }) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "추가"
+                                contentDescription = stringResource(R.string.action_add)
                             )
                         }
                     }
@@ -93,7 +95,7 @@ fun AddSongToSetlistScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-                placeholder = { Text("곡 검색...") },
+                placeholder = { Text(stringResource(R.string.search_songs_hint)) },
                 singleLine = true,
                 leadingIcon = {
                     Icon(
@@ -110,7 +112,7 @@ fun AddSongToSetlistScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "${selectedSongIds.size}개 선택됨",
+                        text = stringResource(R.string.selected_count, selectedSongIds.size),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(Spacing.md)
@@ -134,7 +136,7 @@ fun AddSongToSetlistScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("곡이 없습니다")
+                        Text(stringResource(R.string.no_songs))
                     }
                 }
 
@@ -162,7 +164,7 @@ fun AddSongToSetlistScreen(
                         if (existingItems.isNotEmpty()) {
                             item {
                                 Text(
-                                    text = "추가됨 (${existingItems.size})",
+                                    text = stringResource(R.string.added_count, existingItems.size),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(bottom = Spacing.sm)
@@ -188,7 +190,7 @@ fun AddSongToSetlistScreen(
                         if (availableSongs.isNotEmpty()) {
                             item {
                                 Text(
-                                    text = "곡 선택",
+                                    text = stringResource(R.string.select_song_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(bottom = Spacing.sm)

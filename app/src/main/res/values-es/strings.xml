@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pestañas inferiores -->
+    <string name="nav_songs">Canciones</string>
+    <string name="nav_setlists">Setlists</string>
+
+    <!-- Acciones comunes -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_confirm">Aceptar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_add">Añadir</string>
+    <string name="action_reset">Restablecer</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_done">Listo</string>
+    <string name="action_search">Buscar</string>
+
+    <!-- Filtros comunes / estados vacíos -->
+    <string name="filter_reset">Restablecer filtros</string>
+    <string name="no_filter_results">No hay resultados para los filtros</string>
+    <string name="adjust_filter">Prueba a ajustar los filtros</string>
+    <string name="clear_selection">Quitar selección</string>
+    <string name="selected_count">%1$d seleccionados</string>
+
+    <!-- Lista de canciones -->
+    <string name="search_songs_hint">Buscar canciones…</string>
+    <string name="no_songs">No hay canciones</string>
+    <string name="add_song_to_start">Añade una canción para empezar</string>
+    <string name="delete_song">Eliminar canción</string>
+    <string name="delete_songs_confirm">¿Eliminar las %1$d canciones seleccionadas?\nEsta acción no se puede deshacer.</string>
+    <string name="add_song">Añadir canción</string>
+
+    <!-- Lista de setlists -->
+    <string name="search_setlists_hint">Buscar setlists…</string>
+    <string name="no_setlists">No hay setlists</string>
+    <string name="add_setlist_to_start">Añade un setlist para preparar una actuación</string>
+    <string name="delete_setlist">Eliminar setlist</string>
+    <string name="delete_setlists_confirm">¿Eliminar los %1$d setlists seleccionados?\nEsta acción no se puede deshacer.</string>
+    <string name="add_setlist">Añadir setlist</string>
+
+    <!-- Ajustes -->
+    <string name="settings">Ajustes</string>
+    <string name="song_management">Gestión de canciones</string>
+    <string name="section_management">Gestión de secciones</string>
+    <string name="section_management_desc">Personaliza nombres y colores de secciones</string>
+    <string name="tag_management">Gestión de etiquetas</string>
+    <string name="tag_management_desc">Gestiona etiquetas para organizar canciones y setlists</string>
+    <string name="folder_management">Gestión de carpetas</string>
+    <string name="folder_management_desc">Gestiona carpetas para organizar canciones</string>
+    <string name="pdf_export_settings">Ajustes de exportación PDF</string>
+    <string name="pdf_export_settings_desc">Elige qué incluir al crear un PDF</string>
+    <string name="statistics">Estadísticas</string>
+    <string name="statistics_desc">Ver estadísticas de canciones, setlists y etiquetas</string>
+    <string name="data_management">Gestión de datos</string>
+    <string name="data_export">Exportar datos</string>
+    <string name="data_exporting">Exportando…</string>
+    <string name="data_export_desc">Exporta todas las canciones y setlists a un archivo de copia de seguridad</string>
+    <string name="data_import">Importar datos</string>
+    <string name="data_importing">Importando…</string>
+    <string name="data_import_desc">Importa canciones y setlists desde un archivo de copia de seguridad</string>
+    <string name="app_info">Información de la app</string>
+    <string name="version">Versión</string>
+    <string name="info">Acerca de</string>
+    <string name="app_description">Un gestor de canciones y setlists para músicos. Prepara tus actuaciones y mantén tus canciones organizadas.</string>
+    <string name="share_musicon_file">Compartir archivo de Musicon</string>
+    <string name="import_success">Importación completa: %1$d canciones, %2$d setlists</string>
+    <string name="import_failed">Error de importación: %1$s</string>
+
+    <!-- Pantallas de detalle (común) -->
+    <string name="more">Más</string>
+    <string name="chord_preview">Escuchar acordes</string>
+    <string name="open">Abrir</string>
+    <string name="label_notes">Notas</string>
+    <string name="label_sheet_music">Partitura</string>
+    <string name="label_structure">Estructura</string>
+    <string name="sheet_fullscreen_hint">Toca una imagen para verla en pantalla completa</string>
+    <string name="sheet_music_indexed">Partitura %1$d</string>
+    <string name="sheet_count">%1$d</string>
+
+    <!-- Detalles de la canción -->
+    <string name="song_detail">Detalles de la canción</string>
+    <string name="song_not_found">Canción no encontrada</string>
+    <string name="delete_song_confirm">¿Eliminar esta canción?</string>
+    <string name="edit_song">Editar canción</string>
+
+    <!-- Detalles del setlist -->
+    <string name="setlist_detail">Detalles del setlist</string>
+    <string name="setlist_not_found">Setlist no encontrado</string>
+    <string name="delete_setlist_confirm">¿Eliminar este setlist?</string>
+    <string name="duplicate">Duplicar</string>
+    <string name="duplicate_setlist">Duplicar setlist</string>
+    <string name="duplicate_setlist_confirm">¿Duplicar este setlist?\nSe creará un nuevo setlist.</string>
+    <string name="setlist_notes">Notas del setlist</string>
+    <string name="pdf_export">Exportar PDF</string>
+    <string name="pdf_share">Compartir PDF</string>
+    <string name="pdf_layout_select">Seleccionar diseño de PDF</string>
+    <string name="view_sheet_music">Ver partitura</string>
+    <string name="add_songs_hint">Toca el botón de editar para añadir canciones</string>
+    <string name="song_count">%1$d canciones</string>
+
+    <!-- Soporte -->
+    <string name="support">Soporte</string>
+    <string name="contact">Contacto</string>
+    <string name="contact_desc">Enviar un correo al desarrollador</string>
+    <string name="contact_email_subject">Consulta sobre Musicon</string>
+    <string name="no_email_app">No se encontró ninguna app de correo</string>
+
+    <!-- Editor de estructura / secciones -->
+    <string name="section_reorder">Reordenar estructura</string>
+    <string name="edit_done">Listo</string>
+    <string name="section_add">Añadir sección</string>
+    <string name="section_edit">Editar sección</string>
+    <string name="section_delete">Eliminar sección</string>
+    <string name="section_type">Tipo de sección</string>
+    <string name="section_delete_confirm">¿Eliminar esta sección?</string>
+    <string name="section_number_optional">Número (opcional)</string>
+    <string name="section_number_hint">ej. 1, 2, A, B, x2…</string>
+    <string name="section_custom_name">Nombre personalizado</string>
+    <string name="section_custom_name_hint">ej. Drop, Tag, Vamp…</string>
+    <string name="section_add_hint">Toca un botón de arriba para añadir una sección</string>
+
+    <!-- Color / común -->
+    <string name="color">Color</string>
+    <string name="color_select">Seleccionar color</string>
+    <string name="color_change">Cambiar color</string>
+    <string name="selected">Seleccionado</string>
+    <string name="preview">Vista previa</string>
+
+    <!-- Gestión de secciones -->
+    <string name="reset_sections_confirm">¿Restablecer todos los ajustes de sección a sus valores predeterminados?</string>
+    <string name="button_text">Texto del botón</string>
+    <string name="display_text">Texto mostrado</string>
+    <string name="section_button_display">Botón: %1$s | Mostrar: %2$s</string>
+    <string name="edit_named">Editar %1$s</string>
+
+    <!-- Gestión de etiquetas -->
+    <string name="tag_add">Añadir etiqueta</string>
+    <string name="no_tags">No hay etiquetas</string>
+    <string name="tag_empty_hint">Toca el botón + para crear una nueva etiqueta</string>
+    <string name="new_tag">Nueva etiqueta</string>
+    <string name="edit_tag">Editar etiqueta</string>
+    <string name="delete_tag">Eliminar etiqueta</string>
+    <string name="delete_tag_confirm">¿Eliminar la etiqueta \'%1$s\'? Se quitará de todas las canciones y setlists que la usan.</string>
+    <string name="tag_name">Nombre de la etiqueta</string>
+
+    <!-- Gestión de carpetas -->
+    <string name="folder_add">Añadir carpeta</string>
+    <string name="no_folders">No hay carpetas</string>
+    <string name="folder_empty_hint">Toca el botón + para crear una nueva carpeta</string>
+    <string name="new_folder">Nueva carpeta</string>
+    <string name="edit_folder">Editar carpeta</string>
+    <string name="delete_folder">Eliminar carpeta</string>
+    <string name="delete_folder_confirm">¿Eliminar la carpeta \'%1$s\'?</string>
+    <string name="folder_name">Nombre de la carpeta</string>
+
+    <!-- Añadir y editar canción/setlist -->
+    <string name="label_key">Tonalidad</string>
+    <string name="label_tempo">Tempo</string>
+    <string name="label_time_signature">Compás</string>
+    <string name="youtube_link">Enlace de YouTube</string>
+    <string name="title_hint">Introduce un título</string>
+    <string name="required_fields">* Obligatorio</string>
+    <string name="song_title_required">Título de la canción *</string>
+    <string name="tempo_range">El tempo debe estar entre %1$d y %2$d</string>
+    <string name="no_search_results">Sin resultados</string>
+    <string name="performance_date">Fecha de actuación</string>
+    <string name="select_date">Seleccionar fecha</string>
+    <string name="new_song">Añadir canción</string>
+    <string name="notes_hint">Introduce una nota…</string>
+    <string name="tap_tempo">Tempo por toque</string>
+    <string name="tempo_select">Seleccionar tempo</string>
+    <string name="tap_tempo_hint">Toca al ritmo para medir automáticamente</string>
+    <string name="songs_added">%1$d canciones añadidas</string>
+    <string name="song_list">Lista de canciones</string>
+    <string name="select_songs_prompt">Selecciona canciones</string>
+    <string name="add_songs_prompt">Añade canciones</string>
+    <string name="setlist_notes_hint">Introduce información de la actuación o notas…</string>
+    <string name="selected_song_not_found">Canción seleccionada no encontrada</string>
+    <string name="move_down">Bajar</string>
+    <string name="move_up">Subir</string>
+    <string name="new_setlist">Nuevo setlist</string>
+    <string name="add_count">Añadir (%1$d)</string>
+    <string name="no_songs_to_add">No hay canciones para añadir</string>
+    <string name="loading_setlist">Cargando setlist. Inténtalo de nuevo en un momento.</string>
+    <string name="setlist_title_required">Título del setlist *</string>
+    <string name="edit_setlist">Editar setlist</string>
+    <string name="edit_setlist_song">Editar canción del setlist</string>
+    <string name="memo">Nota</string>
+    <string name="memo_hint">Introduce notas o detalles sobre la canción</string>
+    <string name="setlist_item_edit_notice">Los cambios aquí solo se aplican a este setlist y no afectan a la canción original.</string>
+    <string name="select_song_title">Seleccionar canciones</string>
+    <string name="added_count">Añadido (%1$d)</string>
+
+    <!-- Ajustes de exportación PDF -->
+    <string name="pdf_text_size">Tamaño del texto</string>
+    <string name="pdf_text_size_all">Tamaño general del texto</string>
+    <string name="pdf_setlist_info">Información del setlist</string>
+    <string name="pdf_setlist_title">Título del setlist</string>
+    <string name="pdf_song_info">Información de la canción</string>
+    <string name="pdf_song_number">Número de canción</string>
+    <string name="pdf_song_title">Título de la canción</string>
+    <string name="pdf_song_structure">Estructura de la canción</string>
+    <string name="reset_to_defaults">Restablecer valores</string>
+
+    <!-- Ordenar / filtrar -->
+    <string name="sort_newest">Más recientes</string>
+    <string name="sort_oldest">Más antiguos</string>
+    <string name="sort_title_asc">Título (A–Z)</string>
+    <string name="sort_title_desc">Título (Z–A)</string>
+    <string name="sort_tempo_asc">Tempo (asc.)</string>
+    <string name="sort_tempo_desc">Tempo (desc.)</string>
+    <string name="sort_favorites_first">Favoritos primero</string>
+    <string name="sort_performance_date">Por fecha de actuación</string>
+    <string name="filter_mode_or">Cualquiera</string>
+    <string name="filter_mode_and">Todas</string>
+
+    <!-- Barra de orden / panel de filtros -->
+    <string name="favorites">Favoritos</string>
+    <string name="filter">Filtro</string>
+    <string name="filter_count">Filtro (%1$d)</string>
+    <string name="label_tag">Etiquetas</string>
+    <string name="label_folder">Carpetas</string>
+    <string name="all">Todo</string>
+    <string name="apply">Aplicar</string>
+
+    <!-- Estadísticas -->
+    <string name="summary">Resumen</string>
+    <string name="total_songs">Total de canciones</string>
+    <string name="total_setlists">Total de setlists</string>
+    <string name="detailed_stats">Estadísticas detalladas</string>
+    <string name="sheet_image_count">Imágenes de partitura</string>
+    <string name="section_total_count">Total de secciones</string>
+    <string name="count_pages">%1$d</string>
+
+    <!-- Conjuntos de secciones (plantillas) -->
+    <string name="template_management">Conjuntos de secciones</string>
+    <string name="template_add">Añadir conjunto</string>
+    <string name="no_templates">No hay conjuntos de secciones</string>
+    <string name="template_empty_hint">Guarda las combinaciones de secciones que usas a menudo como conjuntos</string>
+    <string name="template_delete">Eliminar conjunto</string>
+    <string name="delete_template_confirm">¿Eliminar el conjunto \'%1$s\'?</string>
+    <string name="new_template">Nuevo conjunto</string>
+    <string name="edit_template">Editar conjunto</string>
+    <string name="template_name">Nombre del conjunto</string>
+    <string name="template_name_required">Nombre del conjunto *</string>
+    <string name="template_name_hint">Introduce un nombre de conjunto</string>
+    <string name="section_config">Secciones (%1$d)</string>
+    <string name="min_one_section">Añade al menos una sección</string>
+    <string name="custom_label_required">Etiqueta personalizada *</string>
+    <string name="reorder">Reordenar</string>
+    <string name="template_section_count">%1$d secciones</string>
+    <string name="move_up_item">Subir</string>
+    <string name="move_down_item">Bajar</string>
+
+    <!-- Escuchar acordes -->
+    <string name="chord_root">Fundamental</string>
+    <string name="chord_basic_only">Solo básicos</string>
+    <string name="chord_extended">Acordes extendidos</string>
+    <string name="chord_type">Tipo de acorde</string>
+    <string name="chord_interval">Intervalo de acordes</string>
+    <string name="chord_progression">Progresión (%1$d)</string>
+    <string name="chord_progression_hint">Selecciona acordes arriba y\ntoca el botón [Añadir]</string>
+    <string name="clear_all">Borrar todo</string>
+    <string name="play_all">Reproducir todo</string>
+    <string name="stop">Detener</string>
+    <string name="remove">Quitar</string>
+    <string name="seconds_format">%1$s s</string>
+
+    <!-- Imágenes de partitura -->
+    <string name="sheet_music_images">Imágenes de partitura</string>
+    <string name="add_sheet_image">Añadir imagen de partitura</string>
+    <string name="add_image">Añadir imagen</string>
+    <string name="select_from_gallery_or_files">Seleccionar de la galería o archivos</string>
+    <string name="select_from_gallery">Seleccionar de la galería</string>
+    <string name="select_from_gallery_desc">Elegir una imagen de la app Fotos</string>
+    <string name="select_from_files">Seleccionar de archivos</string>
+    <string name="select_from_files_desc">Elegir una imagen de todos los archivos</string>
+    <string name="no_sheet_music">No hay partitura</string>
+    <string name="sheet_pager">Partitura %1$d / %2$d</string>
+
+    <!-- Selección de etiquetas -->
+    <string name="select_tag">Seleccionar etiquetas</string>
+    <string name="no_tags_create">No hay etiquetas. ¡Crea una nueva!</string>
+    <string name="create_tag">Crear nueva etiqueta</string>
+    <string name="create">Crear</string>
+
+    <!-- Otros -->
+    <string name="not_selected">No seleccionado</string>
+    <string name="remove_tag">Quitar etiqueta</string>
+    <string name="tap_tempo_a11y">Tempo por toque: toca al ritmo</string>
+    <string name="pdf_layout_portrait">Vertical, 1 columna</string>
+    <string name="pdf_layout_landscape">Horizontal, 2 columnas</string>
+    <string name="import_dialog_title">Importar archivo de Musicon</string>
+    <string name="import_dialog_message">¿Importar el archivo .musicon compartido?\nSe combinará con tus datos existentes.</string>
+    <string name="import_action">Importar</string>
+
+    <!-- Compartir -->
+    <string name="share">Compartir</string>
+    <string name="share_song">Compartir canción</string>
+    <string name="share_setlist">Compartir setlist</string>
+    <string name="share_failed">Error al preparar el envío</string>
+    <string name="share_youtube_header">▶️ YouTube</string>
+    <string name="share_open_hint">Para recibir: abre este archivo en la app Musicon o usa Ajustes → Importar datos.</string>
+    <string name="share_no_app">¿No tienes la app? Consíguela abajo 👇</string>
+
+    <!-- Guía de uso -->
+    <string name="user_guide">Guía de uso</string>
+    <string name="user_guide_desc">Cómo usar la app</string>
+    <string name="user_guide_intro">Toca un tema para ver instrucciones detalladas.</string>
+    <string name="guide_song_title">Añadir una canción</string>
+    <string name="guide_song_body">Toca el botón + abajo a la derecha de la lista de canciones para crear una nueva.\nIntroduce el título, la tonalidad, el tempo y el compás, y añade la estructura (intro, verso, estribillo, etc.) e imágenes de partitura.\nEn el detalle de la canción, activa el icono de reordenar junto a Estructura para editar el orden.</string>
+    <string name="guide_setlist_title">Crear un setlist</string>
+    <string name="guide_setlist_body">Usa el botón + en la lista de setlists para crear uno y añadir canciones.\nLa tonalidad, el tempo y la estructura de cada canción se pueden ajustar dentro del setlist, así cambias solo para este setlist sin tocar la canción original.\nUsa el modo Actuación para pasar las partituras a gran tamaño.</string>
+    <string name="guide_share_title">Compartir una canción o setlist</string>
+    <string name="guide_share_body">En el detalle de la canción o del setlist, toca el menú ⋯ arriba a la derecha → Compartir.\nSe envían juntos una imagen de tarjeta, texto y un archivo de datos (.musicon).\nEnvíalos por la app que quieras, como mensajería o correo.</string>
+    <string name="guide_import_title">Importar un archivo recibido</string>
+    <string name="guide_import_body">Toca el archivo .musicon recibido para abrirlo en Musicon, o elige el archivo en Ajustes → Importar datos.\nAunque el nombre ya exista, no se sobrescribe: se añade un número como (1) o (2) y se importa como nuevo.\nAl importar una canción se abre la lista de canciones; al importar un setlist, la lista de setlists.</string>
+    <string name="guide_pdf_title">Exportar a PDF</string>
+    <string name="guide_pdf_body">En el detalle del setlist, toca el menú ⋯ → Exportar PDF para crear un PDF con las partituras.\nEn Ajustes → Configuración de exportación PDF puedes ajustar el diseño (vertical/horizontal) y el tamaño del texto.</string>
+</resources>

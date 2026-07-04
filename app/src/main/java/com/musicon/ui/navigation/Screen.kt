@@ -36,4 +36,5 @@ sealed class Screen(val route: String) {
     object FolderManagement : Screen("settings/folder-management")
     object Statistics : Screen("settings/statistics")
     object PDFExportSettings : Screen("settings/pdf-export-settings")
+    object UserGuide : Screen("settings/user-guide")
 }

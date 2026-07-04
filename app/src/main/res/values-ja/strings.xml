@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 下部タブ -->
+    <string name="nav_songs">曲</string>
+    <string name="nav_setlists">セットリスト</string>
+
+    <!-- 共通アクション -->
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_delete">削除</string>
+    <string name="action_confirm">OK</string>
+    <string name="action_save">保存</string>
+    <string name="action_edit">編集</string>
+    <string name="action_add">追加</string>
+    <string name="action_reset">リセット</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_back">戻る</string>
+    <string name="action_done">完了</string>
+    <string name="action_search">検索</string>
+
+    <!-- 共通フィルター／空の状態 -->
+    <string name="filter_reset">フィルターをリセット</string>
+    <string name="no_filter_results">フィルターに一致する結果がありません</string>
+    <string name="adjust_filter">フィルターを調整してください</string>
+    <string name="clear_selection">選択を解除</string>
+    <string name="selected_count">%1$d件選択中</string>
+
+    <!-- 曲リスト -->
+    <string name="search_songs_hint">曲を検索…</string>
+    <string name="no_songs">曲がありません</string>
+    <string name="add_song_to_start">新しい曲を追加して始めましょう</string>
+    <string name="delete_song">曲を削除</string>
+    <string name="delete_songs_confirm">選択した%1$d曲を削除しますか？\nこの操作は取り消せません。</string>
+    <string name="add_song">曲を追加</string>
+
+    <!-- セットリスト -->
+    <string name="search_setlists_hint">セットリストを検索…</string>
+    <string name="no_setlists">セットリストがありません</string>
+    <string name="add_setlist_to_start">新しいセットリストを追加して公演に備えましょう</string>
+    <string name="delete_setlist">セットリストを削除</string>
+    <string name="delete_setlists_confirm">選択した%1$d件のセットリストを削除しますか？\nこの操作は取り消せません。</string>
+    <string name="add_setlist">セットリストを追加</string>
+
+    <!-- 設定 -->
+    <string name="settings">設定</string>
+    <string name="song_management">曲の管理</string>
+    <string name="section_management">セクション管理</string>
+    <string name="section_management_desc">セクションの名前と色をカスタマイズ</string>
+    <string name="tag_management">タグ管理</string>
+    <string name="tag_management_desc">曲とセットリストを分類するタグを管理</string>
+    <string name="folder_management">フォルダ管理</string>
+    <string name="folder_management_desc">曲を整理するフォルダを管理</string>
+    <string name="pdf_export_settings">PDF書き出し設定</string>
+    <string name="pdf_export_settings_desc">PDF作成時に含める情報を設定</string>
+    <string name="statistics">統計</string>
+    <string name="statistics_desc">曲・セットリスト・タグの統計を表示</string>
+    <string name="data_management">データ管理</string>
+    <string name="data_export">データを書き出す</string>
+    <string name="data_exporting">書き出し中…</string>
+    <string name="data_export_desc">すべての曲とセットリストをバックアップファイルに書き出す</string>
+    <string name="data_import">データを読み込む</string>
+    <string name="data_importing">読み込み中…</string>
+    <string name="data_import_desc">バックアップファイルから曲とセットリストを読み込む</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="version">バージョン</string>
+    <string name="info">情報</string>
+    <string name="app_description">ミュージシャンのための曲・セットリスト管理アプリです。公演の準備をして、曲を体系的に管理しましょう。</string>
+    <string name="share_musicon_file">Musiconファイルを共有</string>
+    <string name="import_success">読み込み完了：曲%1$d件、セットリスト%2$d件</string>
+    <string name="import_failed">読み込み失敗：%1$s</string>
+
+    <!-- 詳細画面（共通） -->
+    <string name="more">もっと見る</string>
+    <string name="chord_preview">コードを試聴</string>
+    <string name="open">開く</string>
+    <string name="label_notes">メモ</string>
+    <string name="label_sheet_music">楽譜</string>
+    <string name="label_structure">構成</string>
+    <string name="sheet_fullscreen_hint">画像をタップすると全画面で表示できます</string>
+    <string name="sheet_music_indexed">楽譜 %1$d</string>
+    <string name="sheet_count">%1$d枚</string>
+
+    <!-- 曲の詳細 -->
+    <string name="song_detail">曲の詳細</string>
+    <string name="song_not_found">曲が見つかりません</string>
+    <string name="delete_song_confirm">この曲を削除しますか？</string>
+    <string name="edit_song">曲を編集</string>
+
+    <!-- セットリストの詳細 -->
+    <string name="setlist_detail">セットリストの詳細</string>
+    <string name="setlist_not_found">セットリストが見つかりません</string>
+    <string name="delete_setlist_confirm">このセットリストを削除しますか？</string>
+    <string name="duplicate">複製</string>
+    <string name="duplicate_setlist">セットリストを複製</string>
+    <string name="duplicate_setlist_confirm">このセットリストを複製しますか？\n新しいセットリストが作成されます。</string>
+    <string name="setlist_notes">セットリストのメモ</string>
+    <string name="pdf_export">PDFを書き出す</string>
+    <string name="pdf_share">PDFを共有</string>
+    <string name="pdf_layout_select">PDFレイアウトを選択</string>
+    <string name="view_sheet_music">楽譜を見る</string>
+    <string name="add_songs_hint">編集ボタンをタップして曲を追加</string>
+    <string name="song_count">%1$d曲</string>
+
+    <!-- サポート -->
+    <string name="support">サポート</string>
+    <string name="contact">お問い合わせ</string>
+    <string name="contact_desc">開発者にメールを送る</string>
+    <string name="contact_email_subject">Musicon お問い合わせ</string>
+    <string name="no_email_app">メールアプリが見つかりません</string>
+
+    <!-- 構成エディター / セクション -->
+    <string name="section_reorder">順序を変更</string>
+    <string name="edit_done">完了</string>
+    <string name="section_add">セクションを追加</string>
+    <string name="section_edit">セクションを編集</string>
+    <string name="section_delete">セクションを削除</string>
+    <string name="section_type">セクションタイプ</string>
+    <string name="section_delete_confirm">このセクションを削除しますか？</string>
+    <string name="section_number_optional">番号（任意）</string>
+    <string name="section_number_hint">例：1, 2, A, B, x2…</string>
+    <string name="section_custom_name">カスタム名</string>
+    <string name="section_custom_name_hint">例：Drop, Tag, Vamp…</string>
+    <string name="section_add_hint">上のボタンをタップしてセクションを追加</string>
+
+    <!-- 色 / 共通 -->
+    <string name="color">色</string>
+    <string name="color_select">色を選択</string>
+    <string name="color_change">色を変更</string>
+    <string name="selected">選択中</string>
+    <string name="preview">プレビュー</string>
+
+    <!-- セクション管理 -->
+    <string name="reset_sections_confirm">すべてのセクション設定を初期状態に戻しますか？</string>
+    <string name="button_text">ボタンテキスト</string>
+    <string name="display_text">表示テキスト</string>
+    <string name="section_button_display">ボタン：%1$s ｜ 表示：%2$s</string>
+    <string name="edit_named">%1$sを編集</string>
+
+    <!-- タグ管理 -->
+    <string name="tag_add">タグを追加</string>
+    <string name="no_tags">タグがありません</string>
+    <string name="tag_empty_hint">＋ボタンをタップして新しいタグを作成</string>
+    <string name="new_tag">新しいタグ</string>
+    <string name="edit_tag">タグを編集</string>
+    <string name="delete_tag">タグを削除</string>
+    <string name="delete_tag_confirm">タグ「%1$s」を削除しますか？このタグが付いたすべての曲とセットリストから削除されます。</string>
+    <string name="tag_name">タグ名</string>
+
+    <!-- フォルダ管理 -->
+    <string name="folder_add">フォルダを追加</string>
+    <string name="no_folders">フォルダがありません</string>
+    <string name="folder_empty_hint">＋ボタンをタップして新しいフォルダを作成</string>
+    <string name="new_folder">新しいフォルダ</string>
+    <string name="edit_folder">フォルダを編集</string>
+    <string name="delete_folder">フォルダを削除</string>
+    <string name="delete_folder_confirm">フォルダ「%1$s」を削除しますか？</string>
+    <string name="folder_name">フォルダ名</string>
+
+    <!-- 曲/セットリストの追加・編集 -->
+    <string name="label_key">キー</string>
+    <string name="label_tempo">テンポ</string>
+    <string name="label_time_signature">拍子</string>
+    <string name="youtube_link">YouTubeリンク</string>
+    <string name="title_hint">タイトルを入力してください</string>
+    <string name="required_fields">* 必須項目</string>
+    <string name="song_title_required">曲名 *</string>
+    <string name="tempo_range">テンポは%1$d〜%2$dの間で入力してください</string>
+    <string name="no_search_results">検索結果がありません</string>
+    <string name="performance_date">公演日</string>
+    <string name="select_date">日付を選択</string>
+    <string name="new_song">曲を追加</string>
+    <string name="notes_hint">メモを入力…</string>
+    <string name="tap_tempo">タップテンポ</string>
+    <string name="tempo_select">テンポを選択</string>
+    <string name="tap_tempo_hint">リズムに合わせてタップすると自動計測</string>
+    <string name="songs_added">%1$d曲を追加しました</string>
+    <string name="song_list">曲リスト</string>
+    <string name="select_songs_prompt">曲を選択してください</string>
+    <string name="add_songs_prompt">曲を追加してください</string>
+    <string name="setlist_notes_hint">公演情報やメモを入力…</string>
+    <string name="selected_song_not_found">選択した曲が見つかりません</string>
+    <string name="move_down">下へ</string>
+    <string name="move_up">上へ</string>
+    <string name="new_setlist">新しいセットリスト</string>
+    <string name="add_count">追加 (%1$d)</string>
+    <string name="no_songs_to_add">追加できる曲がありません</string>
+    <string name="loading_setlist">セットリストを読み込んでいます。しばらくしてからもう一度お試しください。</string>
+    <string name="setlist_title_required">セットリスト名 *</string>
+    <string name="edit_setlist">セットリストを編集</string>
+    <string name="edit_setlist_song">セットリストの曲を編集</string>
+    <string name="memo">メモ</string>
+    <string name="memo_hint">曲に関するメモや特記事項を入力</string>
+    <string name="setlist_item_edit_notice">この画面での変更はこのセットリストのみに適用され、元の曲には影響しません。</string>
+    <string name="select_song_title">曲を選択</string>
+    <string name="added_count">追加済み (%1$d)</string>
+
+    <!-- PDF書き出し設定 -->
+    <string name="pdf_text_size">文字サイズ</string>
+    <string name="pdf_text_size_all">全体の文字サイズ</string>
+    <string name="pdf_setlist_info">セットリスト情報</string>
+    <string name="pdf_setlist_title">セットリスト名</string>
+    <string name="pdf_song_info">曲情報</string>
+    <string name="pdf_song_number">曲番号</string>
+    <string name="pdf_song_title">曲名</string>
+    <string name="pdf_song_structure">曲の構成</string>
+    <string name="reset_to_defaults">デフォルトに戻す</string>
+
+    <!-- 並べ替え／フィルター -->
+    <string name="sort_newest">新しい順</string>
+    <string name="sort_oldest">古い順</string>
+    <string name="sort_title_asc">タイトル昇順</string>
+    <string name="sort_title_desc">タイトル降順</string>
+    <string name="sort_tempo_asc">テンポ昇順</string>
+    <string name="sort_tempo_desc">テンポ降順</string>
+    <string name="sort_favorites_first">お気に入り優先</string>
+    <string name="sort_performance_date">公演日順</string>
+    <string name="filter_mode_or">いずれかを含む</string>
+    <string name="filter_mode_and">すべて含む</string>
+
+    <!-- 並べ替えバー／フィルターシート -->
+    <string name="favorites">お気に入り</string>
+    <string name="filter">フィルター</string>
+    <string name="filter_count">フィルター (%1$d)</string>
+    <string name="label_tag">タグ</string>
+    <string name="label_folder">フォルダ</string>
+    <string name="all">すべて</string>
+    <string name="apply">適用</string>
+
+    <!-- 統計 -->
+    <string name="summary">概要</string>
+    <string name="total_songs">曲の総数</string>
+    <string name="total_setlists">セットリスト総数</string>
+    <string name="detailed_stats">詳細統計</string>
+    <string name="sheet_image_count">楽譜画像数</string>
+    <string name="section_total_count">セクション総数</string>
+    <string name="count_pages">%1$d枚</string>
+
+    <!-- セクションセット（テンプレート） -->
+    <string name="template_management">セット管理</string>
+    <string name="template_add">セットを追加</string>
+    <string name="no_templates">セクションセットがありません</string>
+    <string name="template_empty_hint">よく使うセクション構成をセットとして保存しましょう</string>
+    <string name="template_delete">セットを削除</string>
+    <string name="delete_template_confirm">セット「%1$s」を削除しますか？</string>
+    <string name="new_template">新しいセット</string>
+    <string name="edit_template">セットを編集</string>
+    <string name="template_name">セット名</string>
+    <string name="template_name_required">セット名 *</string>
+    <string name="template_name_hint">セット名を入力してください</string>
+    <string name="section_config">セクション構成 (%1$d)</string>
+    <string name="min_one_section">セクションを1つ以上追加してください</string>
+    <string name="custom_label_required">カスタムラベル *</string>
+    <string name="reorder">順序を変更</string>
+    <string name="template_section_count">%1$dセクション</string>
+    <string name="move_up_item">上へ移動</string>
+    <string name="move_down_item">下へ移動</string>
+
+    <!-- コード試聴 -->
+    <string name="chord_root">ルート</string>
+    <string name="chord_basic_only">基本のみ</string>
+    <string name="chord_extended">拡張コード</string>
+    <string name="chord_type">コードの種類</string>
+    <string name="chord_interval">コード間隔</string>
+    <string name="chord_progression">コード進行 (%1$d)</string>
+    <string name="chord_progression_hint">上でコードを選択し\n[追加]ボタンを押してください</string>
+    <string name="clear_all">すべて削除</string>
+    <string name="play_all">すべて再生</string>
+    <string name="stop">停止</string>
+    <string name="remove">削除</string>
+    <string name="seconds_format">%1$s秒</string>
+
+    <!-- 楽譜画像 -->
+    <string name="sheet_music_images">楽譜画像</string>
+    <string name="add_sheet_image">楽譜画像を追加</string>
+    <string name="add_image">画像を追加</string>
+    <string name="select_from_gallery_or_files">ギャラリーまたはファイルから選択</string>
+    <string name="select_from_gallery">ギャラリーから選択</string>
+    <string name="select_from_gallery_desc">写真アプリの画像を選択</string>
+    <string name="select_from_files">ファイルから選択</string>
+    <string name="select_from_files_desc">すべてのファイルから画像を選択</string>
+    <string name="no_sheet_music">楽譜がありません</string>
+    <string name="sheet_pager">楽譜 %1$d / %2$d</string>
+
+    <!-- タグ選択 -->
+    <string name="select_tag">タグを選択</string>
+    <string name="no_tags_create">タグがありません。新しいタグを作成しましょう！</string>
+    <string name="create_tag">新しいタグを作成</string>
+    <string name="create">作成</string>
+
+    <!-- その他 -->
+    <string name="not_selected">未選択</string>
+    <string name="remove_tag">タグを削除</string>
+    <string name="tap_tempo_a11y">タップテンポ：リズムに合わせてタップ</string>
+    <string name="pdf_layout_portrait">縦・1段</string>
+    <string name="pdf_layout_landscape">横・2段</string>
+    <string name="import_dialog_title">Musiconファイルを読み込む</string>
+    <string name="import_dialog_message">共有された .musicon ファイルを読み込みますか？\n既存のデータと統合されます。</string>
+    <string name="import_action">読み込む</string>
+
+    <!-- 共有 -->
+    <string name="share">共有</string>
+    <string name="share_song">曲を共有</string>
+    <string name="share_setlist">セットリストを共有</string>
+    <string name="share_failed">共有の準備に失敗しました</string>
+    <string name="share_youtube_header">▶️ YouTube</string>
+    <string name="share_open_hint">受け取り方法：Musicon アプリでこのファイルを開くか、設定 → データのインポートから読み込んでください。</string>
+    <string name="share_no_app">アプリをお持ちでないですか？下から入手 👇</string>
+
+    <!-- 使い方ガイド -->
+    <string name="user_guide">使い方ガイド</string>
+    <string name="user_guide_desc">アプリの使い方</string>
+    <string name="user_guide_intro">項目をタップすると詳しい使い方が表示されます。</string>
+    <string name="guide_song_title">曲を追加する</string>
+    <string name="guide_song_body">曲リストの右下の + ボタンで新しい曲を作成します。\nタイトル・キー・テンポ・拍子を入力し、構成（イントロ・バース・コーラスなど）と楽譜画像を追加できます。\n曲の詳細画面で「構成」の右の並べ替えアイコンをオンにすると順番を編集できます。</string>
+    <string name="guide_setlist_title">セットリストを作る</string>
+    <string name="guide_setlist_body">セットリスト一覧の + ボタンでセットリストを作成し、曲を追加します。\n各曲のキー・テンポ・構成はセットリスト内で個別に調整でき、元の曲はそのままに今回のセットリスト用だけ変更できます。\n本番モードで楽譜を大きくめくって確認できます。</string>
+    <string name="guide_share_title">曲・セットリストを共有する</string>
+    <string name="guide_share_body">曲またはセットリストの詳細画面で右上の ⋯ メニュー → 共有 をタップします。\nカード画像・テキスト・データファイル（.musicon）が一緒に送信されます。\nメッセンジャーやメールなど、好きなアプリで送れます。</string>
+    <string name="guide_import_title">共有されたファイルを取り込む</string>
+    <string name="guide_import_body">受け取った .musicon ファイルをタップして Musicon で開くか、設定 → データのインポート からファイルを選びます。\n同じ名前があっても上書きされず、(1)(2) のように番号を付けて新規に追加されます。\n曲を取り込むと曲リスト、セットリストを取り込むとセットリストへ移動します。</string>
+    <string name="guide_pdf_title">PDF に書き出す</string>
+    <string name="guide_pdf_body">セットリストの詳細で ⋯ メニュー → PDF 書き出し をタップすると、楽譜入りの PDF が作成されます。\n設定 → PDF 書き出し設定 でレイアウト（縦／横）と文字サイズを調整できます。</string>
+</resources>

@@ -15,9 +15,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.SetlistItem
 import com.musicon.ui.components.SetlistItemCard
@@ -70,7 +72,7 @@ fun AddEditSetlistScreen(
         titleError = null
 
         if (title.isBlank()) {
-            titleError = "제목을 입력하세요"
+            titleError = context.getString(R.string.title_hint)
             return
         }
 
@@ -109,7 +111,7 @@ fun AddEditSetlistScreen(
 
     fun addSelectedSongsToSetlist() {
         if (selectedSongIds.isEmpty()) {
-            Toast.makeText(context, "곡을 선택해주세요", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.select_songs_prompt), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -118,14 +120,14 @@ fun AddEditSetlistScreen(
             val currentSetlist = detailUiState.setlist
 
             if (currentSetlist == null) {
-                Toast.makeText(context, "콘티 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.loading_setlist), Toast.LENGTH_SHORT).show()
                 return
             }
 
             val selectedSongs = addSongUiState.availableSongs.filter { it.id in selectedSongIds }
 
             if (selectedSongs.isEmpty()) {
-                Toast.makeText(context, "선택한 곡을 찾을 수 없습니다", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.selected_song_not_found), Toast.LENGTH_SHORT).show()
                 return
             }
 
@@ -141,12 +143,12 @@ fun AddEditSetlistScreen(
                 items = currentSetlist.items + newItems
             )
 
-            Toast.makeText(context, "${selectedSongs.size}개 곡 추가됨", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.songs_added, selectedSongs.size), Toast.LENGTH_SHORT).show()
             viewModel.saveSetlist(updatedSetlist, isUpdate = true)
         } else {
             // 새 콘티 생성 모드: 선택한 곡을 newSetlistSongs에 추가
             newSetlistSongs = newSetlistSongs + selectedSongIds
-            Toast.makeText(context, "${selectedSongIds.size}개 곡 추가됨", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.songs_added, selectedSongIds.size), Toast.LENGTH_SHORT).show()
         }
 
         selectedSongIds = emptyList()
@@ -156,12 +158,12 @@ fun AddEditSetlistScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditMode) "콘티 편집" else "새 콘티") },
+                title = { Text(if (isEditMode) stringResource(R.string.edit_setlist) else stringResource(R.string.new_setlist)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -169,7 +171,7 @@ fun AddEditSetlistScreen(
                     IconButton(onClick = { validateAndSave() }) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "저장"
+                            contentDescription = stringResource(R.string.action_save)
                         )
                     }
                 }
@@ -191,7 +193,7 @@ fun AddEditSetlistScreen(
                         title = it
                         titleError = null
                     },
-                    label = { Text("콘티 제목 *") },
+                    label = { Text(stringResource(R.string.setlist_title_required)) },
                     modifier = Modifier.fillMaxWidth(),
                     isError = titleError != null,
                     supportingText = titleError?.let { { Text(it) } },
@@ -213,12 +215,12 @@ fun AddEditSetlistScreen(
                     ) {
                         Column {
                             Text(
-                                text = "공연 날짜",
+                                text = stringResource(R.string.performance_date),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = performanceDate?.let { dateFormat.format(it) } ?: "날짜 선택",
+                                text = performanceDate?.let { dateFormat.format(it) } ?: stringResource(R.string.select_date),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = if (performanceDate != null) {
                                     MaterialTheme.colorScheme.onSurface
@@ -241,11 +243,11 @@ fun AddEditSetlistScreen(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("노트") },
+                    label = { Text(stringResource(R.string.label_notes)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = Spacing.xxl * 4),
-                    placeholder = { Text("공연 정보나 메모를 입력하세요...") },
+                    placeholder = { Text(stringResource(R.string.setlist_notes_hint)) },
                     maxLines = 8
                 )
             }
@@ -258,7 +260,7 @@ fun AddEditSetlistScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "곡 목록",
+                        text = stringResource(R.string.song_list),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -273,7 +275,7 @@ fun AddEditSetlistScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("곡 추가")
+                        Text(stringResource(R.string.add_song))
                     }
                 }
             }
@@ -305,7 +307,7 @@ fun AddEditSetlistScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "곡을 추가하세요",
+                                    text = stringResource(R.string.add_songs_prompt),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -359,7 +361,7 @@ fun AddEditSetlistScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "곡을 추가하세요",
+                                    text = stringResource(R.string.add_songs_prompt),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -428,7 +430,7 @@ fun AddEditSetlistScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ArrowUpward,
-                                        contentDescription = "위로"
+                                        contentDescription = stringResource(R.string.move_up)
                                     )
                                 }
 
@@ -447,7 +449,7 @@ fun AddEditSetlistScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.ArrowDownward,
-                                        contentDescription = "아래로"
+                                        contentDescription = stringResource(R.string.move_down)
                                     )
                                 }
 
@@ -459,7 +461,7 @@ fun AddEditSetlistScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
-                                        contentDescription = "삭제",
+                                        contentDescription = stringResource(R.string.action_delete),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -488,12 +490,12 @@ fun AddEditSetlistScreen(
                         showDatePicker = false
                     }
                 ) {
-                    Text("확인")
+                    Text(stringResource(R.string.action_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         ) {
@@ -524,7 +526,7 @@ fun AddEditSetlistScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "곡 추가",
+                        text = stringResource(R.string.add_song),
                         style = MaterialTheme.typography.titleLarge
                     )
                     // 더 큰 버튼으로 변경
@@ -541,7 +543,7 @@ fun AddEditSetlistScreen(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("추가 (${selectedSongIds.size})")
+                        Text(stringResource(R.string.add_count, selectedSongIds.size))
                     }
                 }
 
@@ -554,7 +556,7 @@ fun AddEditSetlistScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Spacing.lg),
-                    placeholder = { Text("곡 검색...") },
+                    placeholder = { Text(stringResource(R.string.search_songs_hint)) },
                     singleLine = true,
                     leadingIcon = {
                         Icon(
@@ -593,9 +595,9 @@ fun AddEditSetlistScreen(
                     ) {
                         Text(
                             text = if (addSongUiState.searchQuery.isBlank()) {
-                                "추가할 수 있는 곡이 없습니다"
+                                stringResource(R.string.no_songs_to_add)
                             } else {
-                                "검색 결과가 없습니다"
+                                stringResource(R.string.no_search_results)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

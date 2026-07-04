@@ -13,7 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.musicon.R
 import com.musicon.domain.model.Song
+import com.musicon.ui.theme.BadgeKeyColor
+import com.musicon.ui.theme.BadgeTempoColor
+import com.musicon.ui.theme.BadgeTimeColor
 import com.musicon.ui.theme.IconSize
 import com.musicon.ui.theme.Spacing
 
@@ -54,7 +59,7 @@ fun SongCard(
             if (isInSelectionMode) {
                 Icon(
                     imageVector = if (isSelected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
-                    contentDescription = if (isSelected) "선택됨" else "선택 안 됨",
+                    contentDescription = if (isSelected) stringResource(R.string.selected) else stringResource(R.string.not_selected),
                     modifier = Modifier.size(IconSize.large),
                     tint = if (isSelected)
                         MaterialTheme.colorScheme.primary
@@ -102,13 +107,28 @@ fun SongCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         song.tempo?.let { tempo ->
-                            Badge(text = "♩ = $tempo")
+                            Badge(
+                                text = "♩ = $tempo",
+                                backgroundColor = BadgeTempoColor.copy(alpha = 0.15f),
+                                textColor = BadgeTempoColor,
+                                textStyle = MaterialTheme.typography.bodyMedium
+                            )
                         }
                         song.key?.let { key ->
-                            Badge(text = key)
+                            Badge(
+                                text = key,
+                                backgroundColor = BadgeKeyColor.copy(alpha = 0.15f),
+                                textColor = BadgeKeyColor,
+                                textStyle = MaterialTheme.typography.bodyMedium
+                            )
                         }
                         song.timeSignature?.let { ts ->
-                            Badge(text = ts)
+                            Badge(
+                                text = ts,
+                                backgroundColor = BadgeTimeColor.copy(alpha = 0.15f),
+                                textColor = BadgeTimeColor,
+                                textStyle = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
                 }

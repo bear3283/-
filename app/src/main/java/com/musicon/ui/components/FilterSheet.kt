@@ -22,6 +22,8 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.musicon.R
 import com.musicon.domain.model.FilterMode
 import com.musicon.domain.model.Folder
 import com.musicon.domain.model.Tag
@@ -57,7 +59,7 @@ fun FilterSheet(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = "필터",
+                text = stringResource(R.string.filter),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(bottom = Spacing.lg)
             )
@@ -65,7 +67,7 @@ fun FilterSheet(
             // Tags Section
             if (availableTags.isNotEmpty()) {
                 Text(
-                    text = "태그",
+                    text = stringResource(R.string.label_tag),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = Spacing.sm)
                 )
@@ -81,7 +83,7 @@ fun FilterSheet(
                         FilterChip(
                             selected = tagFilterMode == mode,
                             onClick = { onTagFilterModeChange(mode) },
-                            label = { Text(mode.displayName) },
+                            label = { Text(stringResource(mode.displayNameRes)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
                             )
@@ -109,7 +111,7 @@ fun FilterSheet(
             // Folders Section
             if (availableFolders.isNotEmpty()) {
                 Text(
-                    text = "폴더",
+                    text = stringResource(R.string.label_folder),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = Spacing.sm)
                 )
@@ -123,7 +125,7 @@ fun FilterSheet(
                     FilterChip(
                         selected = selectedFolder == null,
                         onClick = { onFolderSelect(null) },
-                        label = { Text("전체") }
+                        label = { Text(stringResource(R.string.all)) }
                     )
 
                     availableFolders.forEach { folder ->
@@ -147,7 +149,7 @@ fun FilterSheet(
                     onClick = onReset,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("초기화")
+                    Text(stringResource(R.string.action_reset))
                 }
 
                 Button(
@@ -157,7 +159,7 @@ fun FilterSheet(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("적용")
+                    Text(stringResource(R.string.apply))
                 }
             }
         }

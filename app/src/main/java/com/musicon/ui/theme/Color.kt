@@ -7,6 +7,11 @@ val AccentGold = Color(0xFFD9A521)
 val AccentGoldLight = Color(0xFFE5BA4D)
 val AccentGoldDark = Color(0xFFC49518)
 
+// 곡 정보 배지 색상 (iOS 참고, 선명한 색)
+val BadgeKeyColor = Color(0xFF007AFF)   // 코드 - 파랑
+val BadgeTempoColor = Color(0xFF34C759) // 템포 - 초록
+val BadgeTimeColor = Color(0xFFFF9500)  // 박자 - 주황
+
 // Section Type Colors
 val SectionVerse = Color(0xFF4A90E2)
 val SectionChorus = Color(0xFFE24A4A)

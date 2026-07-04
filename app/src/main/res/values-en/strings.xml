@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom tabs -->
+    <string name="nav_songs">Songs</string>
+    <string name="nav_setlists">Setlists</string>
+
+    <!-- Common actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_confirm">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
+    <string name="action_search">Search</string>
+
+    <!-- Common filter / empty states -->
+    <string name="filter_reset">Reset filters</string>
+    <string name="no_filter_results">No results match your filters</string>
+    <string name="adjust_filter">Try adjusting your filters</string>
+    <string name="clear_selection">Clear selection</string>
+    <string name="selected_count">%1$d selected</string>
+
+    <!-- Song list -->
+    <string name="search_songs_hint">Search songs…</string>
+    <string name="no_songs">No songs yet</string>
+    <string name="add_song_to_start">Add a new song to get started</string>
+    <string name="delete_song">Delete song</string>
+    <string name="delete_songs_confirm">Delete the %1$d selected songs?\nThis action cannot be undone.</string>
+    <string name="add_song">Add song</string>
+
+    <!-- Setlist list -->
+    <string name="search_setlists_hint">Search setlists…</string>
+    <string name="no_setlists">No setlists yet</string>
+    <string name="add_setlist_to_start">Add a new setlist to prepare for a performance</string>
+    <string name="delete_setlist">Delete setlist</string>
+    <string name="delete_setlists_confirm">Delete the %1$d selected setlists?\nThis action cannot be undone.</string>
+    <string name="add_setlist">Add setlist</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="song_management">Song management</string>
+    <string name="section_management">Section management</string>
+    <string name="section_management_desc">Customize section names and colors</string>
+    <string name="tag_management">Tag management</string>
+    <string name="tag_management_desc">Manage tags to organize songs and setlists</string>
+    <string name="folder_management">Folder management</string>
+    <string name="folder_management_desc">Manage folders to organize songs</string>
+    <string name="pdf_export_settings">PDF export settings</string>
+    <string name="pdf_export_settings_desc">Choose what to include when creating a PDF</string>
+    <string name="statistics">Statistics</string>
+    <string name="statistics_desc">View song, setlist, and tag statistics</string>
+    <string name="data_management">Data management</string>
+    <string name="data_export">Export data</string>
+    <string name="data_exporting">Exporting…</string>
+    <string name="data_export_desc">Export all songs and setlists to a backup file</string>
+    <string name="data_import">Import data</string>
+    <string name="data_importing">Importing…</string>
+    <string name="data_import_desc">Import songs and setlists from a backup file</string>
+    <string name="app_info">App info</string>
+    <string name="version">Version</string>
+    <string name="info">About</string>
+    <string name="app_description">A song and setlist manager for musicians. Prepare for performances and keep your songs organized.</string>
+    <string name="share_musicon_file">Share Musicon file</string>
+    <string name="import_success">Import complete: %1$d songs, %2$d setlists</string>
+    <string name="import_failed">Import failed: %1$s</string>
+
+    <!-- Detail screens (common) -->
+    <string name="more">More</string>
+    <string name="chord_preview">Chord preview</string>
+    <string name="open">Open</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_sheet_music">Sheet music</string>
+    <string name="label_structure">Structure</string>
+    <string name="sheet_fullscreen_hint">Tap an image to view it full screen</string>
+    <string name="sheet_music_indexed">Sheet music %1$d</string>
+    <string name="sheet_count">%1$d</string>
+
+    <!-- Song details -->
+    <string name="song_detail">Song details</string>
+    <string name="song_not_found">Song not found</string>
+    <string name="delete_song_confirm">Delete this song?</string>
+    <string name="edit_song">Edit song</string>
+
+    <!-- Setlist details -->
+    <string name="setlist_detail">Setlist details</string>
+    <string name="setlist_not_found">Setlist not found</string>
+    <string name="delete_setlist_confirm">Delete this setlist?</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="duplicate_setlist">Duplicate setlist</string>
+    <string name="duplicate_setlist_confirm">Duplicate this setlist?\nA new setlist will be created.</string>
+    <string name="setlist_notes">Setlist notes</string>
+    <string name="pdf_export">Export PDF</string>
+    <string name="pdf_share">Share PDF</string>
+    <string name="pdf_layout_select">Select PDF layout</string>
+    <string name="view_sheet_music">View sheet music</string>
+    <string name="add_songs_hint">Tap the edit button to add songs</string>
+    <string name="song_count">%1$d songs</string>
+
+    <!-- Support -->
+    <string name="support">Support</string>
+    <string name="contact">Contact us</string>
+    <string name="contact_desc">Send an email to the developer</string>
+    <string name="contact_email_subject">Musicon inquiry</string>
+    <string name="no_email_app">No email app found</string>
+
+    <!-- Structure editor / sections -->
+    <string name="section_reorder">Reorder structure</string>
+    <string name="edit_done">Done</string>
+    <string name="section_add">Add section</string>
+    <string name="section_edit">Edit section</string>
+    <string name="section_delete">Delete section</string>
+    <string name="section_type">Section type</string>
+    <string name="section_delete_confirm">Delete this section?</string>
+    <string name="section_number_optional">Number (optional)</string>
+    <string name="section_number_hint">e.g. 1, 2, A, B, x2…</string>
+    <string name="section_custom_name">Custom name</string>
+    <string name="section_custom_name_hint">e.g. Drop, Tag, Vamp…</string>
+    <string name="section_add_hint">Tap a button above to add a section</string>
+
+    <!-- Color / common -->
+    <string name="color">Color</string>
+    <string name="color_select">Select color</string>
+    <string name="color_change">Change color</string>
+    <string name="selected">Selected</string>
+    <string name="preview">Preview</string>
+
+    <!-- Section management -->
+    <string name="reset_sections_confirm">Reset all section settings to their defaults?</string>
+    <string name="button_text">Button text</string>
+    <string name="display_text">Display text</string>
+    <string name="section_button_display">Button: %1$s | Display: %2$s</string>
+    <string name="edit_named">Edit %1$s</string>
+
+    <!-- Tag management -->
+    <string name="tag_add">Add tag</string>
+    <string name="no_tags">No tags yet</string>
+    <string name="tag_empty_hint">Tap the + button to create a new tag</string>
+    <string name="new_tag">New tag</string>
+    <string name="edit_tag">Edit tag</string>
+    <string name="delete_tag">Delete tag</string>
+    <string name="delete_tag_confirm">Delete the tag \'%1$s\'? It will be removed from all songs and setlists that use it.</string>
+    <string name="tag_name">Tag name</string>
+
+    <!-- Folder management -->
+    <string name="folder_add">Add folder</string>
+    <string name="no_folders">No folders yet</string>
+    <string name="folder_empty_hint">Tap the + button to create a new folder</string>
+    <string name="new_folder">New folder</string>
+    <string name="edit_folder">Edit folder</string>
+    <string name="delete_folder">Delete folder</string>
+    <string name="delete_folder_confirm">Delete the folder \'%1$s\'?</string>
+    <string name="folder_name">Folder name</string>
+
+    <!-- Song/setlist add & edit -->
+    <string name="label_key">Key</string>
+    <string name="label_tempo">Tempo</string>
+    <string name="label_time_signature">Time signature</string>
+    <string name="youtube_link">YouTube link</string>
+    <string name="title_hint">Enter a title</string>
+    <string name="required_fields">* Required</string>
+    <string name="song_title_required">Song title *</string>
+    <string name="tempo_range">Tempo must be between %1$d and %2$d</string>
+    <string name="no_search_results">No search results</string>
+    <string name="performance_date">Performance date</string>
+    <string name="select_date">Select date</string>
+    <string name="new_song">Add song</string>
+    <string name="notes_hint">Enter a note…</string>
+    <string name="tap_tempo">Tap tempo</string>
+    <string name="tempo_select">Select tempo</string>
+    <string name="tap_tempo_hint">Tap to the rhythm to measure automatically</string>
+    <string name="songs_added">%1$d songs added</string>
+    <string name="song_list">Song list</string>
+    <string name="select_songs_prompt">Please select songs</string>
+    <string name="add_songs_prompt">Add songs</string>
+    <string name="setlist_notes_hint">Enter performance info or notes…</string>
+    <string name="selected_song_not_found">Selected song not found</string>
+    <string name="move_down">Move down</string>
+    <string name="move_up">Move up</string>
+    <string name="new_setlist">New setlist</string>
+    <string name="add_count">Add (%1$d)</string>
+    <string name="no_songs_to_add">No songs available to add</string>
+    <string name="loading_setlist">Loading setlist. Please try again shortly.</string>
+    <string name="setlist_title_required">Setlist title *</string>
+    <string name="edit_setlist">Edit setlist</string>
+    <string name="edit_setlist_song">Edit setlist song</string>
+    <string name="memo">Note</string>
+    <string name="memo_hint">Enter notes or details about the song</string>
+    <string name="setlist_item_edit_notice">Changes here apply only to this setlist and do not affect the original song.</string>
+    <string name="select_song_title">Select songs</string>
+    <string name="added_count">Added (%1$d)</string>
+
+    <!-- PDF export settings -->
+    <string name="pdf_text_size">Text size</string>
+    <string name="pdf_text_size_all">Overall text size</string>
+    <string name="pdf_setlist_info">Setlist info</string>
+    <string name="pdf_setlist_title">Setlist title</string>
+    <string name="pdf_song_info">Song info</string>
+    <string name="pdf_song_number">Song number</string>
+    <string name="pdf_song_title">Song title</string>
+    <string name="pdf_song_structure">Song structure</string>
+    <string name="reset_to_defaults">Reset to defaults</string>
+
+    <!-- Sort / filter -->
+    <string name="sort_newest">Newest</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_title_asc">Title (A–Z)</string>
+    <string name="sort_title_desc">Title (Z–A)</string>
+    <string name="sort_tempo_asc">Tempo (low–high)</string>
+    <string name="sort_tempo_desc">Tempo (high–low)</string>
+    <string name="sort_favorites_first">Favorites first</string>
+    <string name="sort_performance_date">By performance date</string>
+    <string name="filter_mode_or">Match any</string>
+    <string name="filter_mode_and">Match all</string>
+
+    <!-- Sort bar / filter sheet -->
+    <string name="favorites">Favorites</string>
+    <string name="filter">Filter</string>
+    <string name="filter_count">Filter (%1$d)</string>
+    <string name="label_tag">Tags</string>
+    <string name="label_folder">Folders</string>
+    <string name="all">All</string>
+    <string name="apply">Apply</string>
+
+    <!-- Statistics -->
+    <string name="summary">Summary</string>
+    <string name="total_songs">Total songs</string>
+    <string name="total_setlists">Total setlists</string>
+    <string name="detailed_stats">Detailed statistics</string>
+    <string name="sheet_image_count">Sheet music images</string>
+    <string name="section_total_count">Total sections</string>
+    <string name="count_pages">%1$d</string>
+
+    <!-- Section sets (templates) -->
+    <string name="template_management">Section sets</string>
+    <string name="template_add">Add set</string>
+    <string name="no_templates">No section sets yet</string>
+    <string name="template_empty_hint">Save frequently used section arrangements as sets</string>
+    <string name="template_delete">Delete set</string>
+    <string name="delete_template_confirm">Delete the set \'%1$s\'?</string>
+    <string name="new_template">New set</string>
+    <string name="edit_template">Edit set</string>
+    <string name="template_name">Set name</string>
+    <string name="template_name_required">Set name *</string>
+    <string name="template_name_hint">Enter a set name</string>
+    <string name="section_config">Sections (%1$d)</string>
+    <string name="min_one_section">Add at least one section</string>
+    <string name="custom_label_required">Custom label *</string>
+    <string name="reorder">Reorder</string>
+    <string name="template_section_count">%1$d sections</string>
+    <string name="move_up_item">Move up</string>
+    <string name="move_down_item">Move down</string>
+
+    <!-- Chord preview -->
+    <string name="chord_root">Root</string>
+    <string name="chord_basic_only">Basic only</string>
+    <string name="chord_extended">Extended chords</string>
+    <string name="chord_type">Chord type</string>
+    <string name="chord_interval">Chord interval</string>
+    <string name="chord_progression">Progression (%1$d)</string>
+    <string name="chord_progression_hint">Select chords above and\ntap the [Add] button</string>
+    <string name="clear_all">Clear all</string>
+    <string name="play_all">Play all</string>
+    <string name="stop">Stop</string>
+    <string name="remove">Remove</string>
+    <string name="seconds_format">%1$ss</string>
+
+    <!-- Sheet music images -->
+    <string name="sheet_music_images">Sheet music images</string>
+    <string name="add_sheet_image">Add sheet music image</string>
+    <string name="add_image">Add image</string>
+    <string name="select_from_gallery_or_files">Select from gallery or files</string>
+    <string name="select_from_gallery">Select from gallery</string>
+    <string name="select_from_gallery_desc">Pick an image from the Photos app</string>
+    <string name="select_from_files">Select from files</string>
+    <string name="select_from_files_desc">Pick an image from all files</string>
+    <string name="no_sheet_music">No sheet music</string>
+    <string name="sheet_pager">Sheet %1$d / %2$d</string>
+
+    <!-- Tag selection -->
+    <string name="select_tag">Select tags</string>
+    <string name="no_tags_create">No tags yet. Create a new tag!</string>
+    <string name="create_tag">Create new tag</string>
+    <string name="create">Create</string>
+
+    <!-- Misc -->
+    <string name="not_selected">Not selected</string>
+    <string name="remove_tag">Remove tag</string>
+    <string name="tap_tempo_a11y">Tap tempo: tap to the rhythm</string>
+    <string name="pdf_layout_portrait">Portrait, 1 column</string>
+    <string name="pdf_layout_landscape">Landscape, 2 columns</string>
+    <string name="import_dialog_title">Import Musicon file</string>
+    <string name="import_dialog_message">Import the shared .musicon file?\nIt will be merged with your existing data.</string>
+    <string name="import_action">Import</string>
+
+    <!-- Share -->
+    <string name="share">Share</string>
+    <string name="share_song">Share song</string>
+    <string name="share_setlist">Share setlist</string>
+    <string name="share_failed">Failed to prepare share</string>
+    <string name="share_youtube_header">▶️ YouTube</string>
+    <string name="share_open_hint">To receive: open this file in the Musicon app, or use Settings → Import Data.</string>
+    <string name="share_no_app">Don\'t have the app? Get it below 👇</string>
+
+    <!-- User Guide -->
+    <string name="user_guide">User Guide</string>
+    <string name="user_guide_desc">How to use the app</string>
+    <string name="user_guide_intro">Tap a topic to see detailed instructions.</string>
+    <string name="guide_song_title">Adding a song</string>
+    <string name="guide_song_body">Tap the + button at the bottom right of the song list to create a new song.\nEnter the title, key, tempo and time signature, and add the structure (intro, verse, chorus, etc.) and sheet music images.\nOn the song detail screen, turn on the reorder icon next to Structure to edit the order.</string>
+    <string name="guide_setlist_title">Creating a setlist</string>
+    <string name="guide_setlist_body">Use the + button in the setlist list to create a setlist and add songs.\nEach song\'s key, tempo and structure can be adjusted within the setlist, so you can change them just for this setlist while leaving the original song untouched.\nUse Performance mode to flip through the sheet music at a large size.</string>
+    <string name="guide_share_title">Sharing a song or setlist</string>
+    <string name="guide_share_body">On the song or setlist detail screen, tap the ⋯ menu at the top right → Share.\nA card image, text and a data file (.musicon) are sent together.\nSend them via any app you like, such as messengers or email.</string>
+    <string name="guide_import_title">Importing a shared file</string>
+    <string name="guide_import_body">Tap the received .musicon file to open it in Musicon, or choose the file from Settings → Import Data.\nEven if a name already exists, it is not overwritten — a number like (1) or (2) is added and it is imported as new.\nImporting a song opens the song list; importing a setlist opens the setlist list.</string>
+    <string name="guide_pdf_title">Exporting to PDF</string>
+    <string name="guide_pdf_body">On the setlist detail, tap the ⋯ menu → Export PDF to create a PDF that includes the sheet music.\nIn Settings → PDF Export Settings you can adjust the layout (portrait/landscape) and text size.</string>
+</resources>

@@ -19,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.Tag
 import com.musicon.ui.theme.Spacing
 
@@ -77,7 +79,7 @@ fun ColorPickerItem(
         if (isSelected) {
             Icon(
                 imageVector = Icons.Default.Check,
-                contentDescription = "선택됨",
+                contentDescription = stringResource(R.string.selected),
                 tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
                 modifier = Modifier.size(20.dp)
             )

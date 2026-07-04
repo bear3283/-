@@ -1,5 +1,6 @@
 package com.musicon.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -11,7 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.ui.theme.WindowSize
 import com.musicon.ui.theme.WindowSizeUtils
 
@@ -77,16 +80,17 @@ private fun BottomNavigationLayout(
                     tonalElevation = 0.dp
                 ) {
                     NavigationDestinations.forEach { destination ->
+                        val label = stringResource(destination.labelRes)
                         NavigationBarItem(
                             selected = currentRoute.startsWith(destination.route),
                             onClick = { onNavigate(destination.route) },
                             icon = {
                                 Icon(
                                     imageVector = destination.icon,
-                                    contentDescription = destination.label
+                                    contentDescription = label
                                 )
                             },
-                            label = { Text(destination.label) }
+                            label = { Text(label) }
                         )
                     }
                 }
@@ -133,16 +137,17 @@ private fun NavigationRailLayout(
                 Spacer(Modifier.height(16.dp))
 
                 NavigationDestinations.forEach { destination ->
+                    val label = stringResource(destination.labelRes)
                     NavigationRailItem(
                         selected = currentRoute.startsWith(destination.route),
                         onClick = { onNavigate(destination.route) },
                         icon = {
                             Icon(
                                 imageVector = destination.icon,
-                                contentDescription = destination.label
+                                contentDescription = label
                             )
                         },
-                        label = { Text(destination.label) }
+                        label = { Text(label) }
                     )
                 }
             }
@@ -161,7 +166,7 @@ private fun NavigationRailLayout(
 private data class NavigationDestination(
     val route: String,
     val icon: ImageVector,
-    val label: String
+    @StringRes val labelRes: Int
 )
 
 /**
@@ -171,16 +176,16 @@ private val NavigationDestinations = listOf(
     NavigationDestination(
         route = Screen.Songs.route,
         icon = Icons.Default.LibraryMusic,
-        label = "곡"
+        labelRes = R.string.nav_songs
     ),
     NavigationDestination(
         route = Screen.Setlists.route,
         icon = Icons.Default.QueueMusic,
-        label = "콘티"
+        labelRes = R.string.nav_setlists
     ),
     NavigationDestination(
         route = Screen.Settings.route,
         icon = Icons.Default.Settings,
-        label = "설정"
+        labelRes = R.string.settings
     )
 )

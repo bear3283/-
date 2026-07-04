@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.musicon.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,12 +62,12 @@ fun AddEditSectionTemplateScreen(
         nameError = null
 
         if (name.isBlank()) {
-            nameError = "세트 이름을 입력하세요"
+            nameError = context.getString(R.string.template_name_hint)
             return
         }
 
         if (items.isEmpty()) {
-            Toast.makeText(context, "최소 1개의 섹션을 추가하세요", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.min_one_section), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -99,12 +101,12 @@ fun AddEditSectionTemplateScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditMode) "세트 편집" else "새 세트") },
+                title = { Text(if (isEditMode) stringResource(R.string.edit_template) else stringResource(R.string.new_template)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -112,7 +114,7 @@ fun AddEditSectionTemplateScreen(
                     IconButton(onClick = { validateAndSave() }) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "저장"
+                            contentDescription = stringResource(R.string.action_save)
                         )
                     }
                 }
@@ -134,7 +136,7 @@ fun AddEditSectionTemplateScreen(
                         name = it
                         nameError = null
                     },
-                    label = { Text("세트 이름 *") },
+                    label = { Text(stringResource(R.string.template_name_required)) },
                     modifier = Modifier.fillMaxWidth(),
                     isError = nameError != null,
                     supportingText = nameError?.let { { Text(it) } },
@@ -148,7 +150,7 @@ fun AddEditSectionTemplateScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
-                        text = "섹션 구성 (${items.size})",
+                        text = stringResource(R.string.section_config, items.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -207,7 +209,7 @@ fun AddEditSectionTemplateScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "위 버튼을 눌러 섹션을 추가하세요",
+                                text = stringResource(R.string.section_add_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -274,7 +276,7 @@ fun AddEditSectionTemplateScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowUp,
-                                    contentDescription = "위로 이동"
+                                    contentDescription = stringResource(R.string.move_up_item)
                                 )
                             }
 
@@ -285,7 +287,7 @@ fun AddEditSectionTemplateScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowDown,
-                                    contentDescription = "아래로 이동"
+                                    contentDescription = stringResource(R.string.move_down_item)
                                 )
                             }
 
@@ -295,7 +297,7 @@ fun AddEditSectionTemplateScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Delete,
-                                    contentDescription = "삭제",
+                                    contentDescription = stringResource(R.string.action_delete),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -323,7 +325,7 @@ fun AddSectionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("섹션 추가") },
+        title = { Text(stringResource(R.string.section_add)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -337,7 +339,7 @@ fun AddSectionDialog(
                         value = customizationMap[selectedType]?.displayText ?: selectedType.displayName,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("섹션 타입") },
+                        label = { Text(stringResource(R.string.section_type)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -364,7 +366,7 @@ fun AddSectionDialog(
                     OutlinedTextField(
                         value = customLabel,
                         onValueChange = { customLabel = it },
-                        label = { Text("커스텀 라벨 *") },
+                        label = { Text(stringResource(R.string.custom_label_required)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -383,12 +385,12 @@ fun AddSectionDialog(
                     )
                 }
             ) {
-                Text("추가")
+                Text(stringResource(R.string.action_add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("취소")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

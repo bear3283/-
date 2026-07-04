@@ -206,6 +206,18 @@ class SongViewModel @Inject constructor(
         }
     }
 
+    /** 곡 상세에서 인라인 편집(정보·구조)한 결과를 저장하고 화면에 즉시 반영. */
+    fun updateDetailSong(updated: Song) {
+        _detailUiState.update { it.copy(song = updated) }
+        viewModelScope.launch {
+            try {
+                saveSongUseCase(updated, isUpdate = true)
+            } catch (e: Exception) {
+                _detailUiState.update { it.copy(error = e.message ?: "Failed to save song") }
+            }
+        }
+    }
+
     fun deleteSong(song: Song) {
         viewModelScope.launch {
             try {

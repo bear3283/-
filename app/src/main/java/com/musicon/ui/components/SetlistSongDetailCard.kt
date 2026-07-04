@@ -13,8 +13,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.SetlistItem
+import com.musicon.ui.theme.BadgeKeyColor
+import com.musicon.ui.theme.BadgeTempoColor
+import com.musicon.ui.theme.BadgeTimeColor
 import com.musicon.ui.theme.Spacing
 
 @Composable
@@ -26,11 +31,13 @@ fun SetlistSongDetailCard(
     modifier: Modifier = Modifier,
     onImageClick: ((Int) -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
-    customizationMap: Map<com.musicon.domain.model.SectionType, com.musicon.domain.model.SectionCustomization> = emptyMap()
+    customizationMap: Map<com.musicon.domain.model.SectionType, com.musicon.domain.model.SectionCustomization> = emptyMap(),
+    customizations: List<com.musicon.domain.model.SectionCustomization> = emptyList(),
+    onSectionsChanged: ((List<com.musicon.domain.model.SongSection>) -> Unit)? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
         // Card with song info
         Card(
@@ -69,23 +76,29 @@ fun SetlistSongDetailCard(
                         modifier = Modifier.weight(1f)
                     )
 
-                    // Song Info (Key, Tempo, Time Signature)
+                    // Song Info (Key, Tempo, Time Signature) — iOS 참고 선명한 색
                     item.key?.let { key ->
                         Badge(
                             text = key,
-                            textStyle = MaterialTheme.typography.bodyMedium
+                            backgroundColor = BadgeKeyColor.copy(alpha = 0.15f),
+                            textColor = BadgeKeyColor,
+                            textStyle = MaterialTheme.typography.titleMedium
                         )
                     }
                     item.tempo?.let { tempo ->
                         Badge(
                             text = "♩ = $tempo",
-                            textStyle = MaterialTheme.typography.bodyMedium
+                            backgroundColor = BadgeTempoColor.copy(alpha = 0.15f),
+                            textColor = BadgeTempoColor,
+                            textStyle = MaterialTheme.typography.titleMedium
                         )
                     }
                     item.timeSignature?.let { ts ->
                         Badge(
                             text = ts,
-                            textStyle = MaterialTheme.typography.bodyMedium
+                            backgroundColor = BadgeTimeColor.copy(alpha = 0.15f),
+                            textColor = BadgeTimeColor,
+                            textStyle = MaterialTheme.typography.titleMedium
                         )
                     }
 
@@ -96,49 +109,68 @@ fun SetlistSongDetailCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "곡 수정",
+                                contentDescription = stringResource(R.string.edit_song),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                 }
 
-                Divider()
+                // 구조는 카드 밖으로 이동 — 곡 상세화면과 동일하게 표시(아래 참조)
+            }
+        }
 
-                // Song Structure
-                if (item.sections.isNotEmpty()) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                    ) {
-                        Text(
-                            text = "구조",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-
-                        FlowLayout(
-                            horizontalSpacing = Spacing.sm,
-                            verticalSpacing = Spacing.sm
+        // 구조 — 곡 상세화면과 동일. 콜백이 있으면 편집 가능(추가 팔레트 + 순서변경 토글).
+        if (onSectionsChanged != null) {
+            SongStructureEditor(
+                songId = item.id,
+                sections = item.sections.sortedBy { it.order }.map { s ->
+                    com.musicon.domain.model.SongSection(
+                        id = s.id,
+                        songId = item.id,
+                        type = s.type,
+                        order = s.order,
+                        customLabel = s.customLabel,
+                        customName = s.customName
+                    )
+                },
+                onSectionsChanged = onSectionsChanged,
+                customizations = customizations.ifEmpty { com.musicon.domain.model.SectionCustomization.getDefaults() }
+            )
+        } else if (item.sections.isNotEmpty()) {
+            // 읽기 전용(콜백 없을 때): ×N 압축 표시
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Text(
+                    text = stringResource(R.string.label_structure),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                val runs = com.musicon.util.groupConsecutiveSections(
+                    item.sections.sortedBy { it.order },
+                    typeOf = { it.type },
+                    labelOf = { it.displayLabel }
+                )
+                FlowLayout(
+                    horizontalSpacing = Spacing.sm,
+                    verticalSpacing = Spacing.sm
+                ) {
+                    runs.forEachIndexed { runIndex, run ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            item.sections.sortedBy { it.order }.forEachIndexed { sectionIndex, section ->
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    SectionChip(
-                                        sectionType = section.type,
-                                        label = section.displayLabel,
-                                        customization = customizationMap[section.type]
-                                    )
-                                    if (sectionIndex < item.sections.size - 1) {
-                                        Icon(
-                                            imageVector = Icons.Default.ArrowForward,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
+                            SectionChip(
+                                sectionType = run.type,
+                                label = run.displayText,
+                                customization = customizationMap[run.type]
+                            )
+                            if (runIndex < runs.size - 1) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
@@ -160,12 +192,12 @@ fun SetlistSongDetailCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "악보",
-                        style = MaterialTheme.typography.titleSmall,
+                        text = stringResource(R.string.label_sheet_music),
+                        style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "${sheetMusicImages.size}개",
+                        text = stringResource(R.string.sheet_count, sheetMusicImages.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -176,7 +208,7 @@ fun SetlistSongDetailCard(
                     bitmap?.let {
                         Image(
                             bitmap = it.asImageBitmap(),
-                            contentDescription = "악보 ${imageIndex + 1}",
+                            contentDescription = stringResource(R.string.sheet_music_indexed, imageIndex + 1),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(
@@ -205,7 +237,7 @@ fun SetlistSongDetailCard(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
-                        text = "노트",
+                        text = stringResource(R.string.label_notes),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary
                     )

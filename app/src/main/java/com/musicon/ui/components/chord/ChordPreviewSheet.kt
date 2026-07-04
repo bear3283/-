@@ -19,9 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.ui.theme.Spacing
 import com.musicon.util.ChordSoundPlayer
 import com.musicon.util.GuitarChordDatabase
@@ -80,7 +82,7 @@ fun ChordPreviewSheet(
         ) {
             // ── 타이틀 ────────────────────────────────────────────────────
             Text(
-                text = "코드 미리 듣기",
+                text = stringResource(R.string.chord_preview),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -88,7 +90,7 @@ fun ChordPreviewSheet(
 
             // ── 근음 선택 ─────────────────────────────────────────────────
             Text(
-                text = "근음",
+                text = stringResource(R.string.chord_root),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -127,13 +129,13 @@ fun ChordPreviewSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "코드 종류",
+                    text = stringResource(R.string.chord_type),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(onClick = { showExtended = !showExtended }) {
                     Text(
-                        text = if (showExtended) "기본만" else "확장 코드",
+                        text = if (showExtended) stringResource(R.string.chord_basic_only) else stringResource(R.string.chord_extended),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -173,7 +175,7 @@ fun ChordPreviewSheet(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(Spacing.sm))
-                Text("\"${chordLabel(selectedRoot, selectedQuality)}\" 추가")
+                Text("\"${chordLabel(selectedRoot, selectedQuality)}\" " + stringResource(R.string.action_add))
             }
 
             // ── 코드 진행 목록 ─────────────────────────────────────────────
@@ -181,7 +183,7 @@ fun ChordPreviewSheet(
                 Divider()
 
                 Text(
-                    text = "코드 진행 (${progression.size}개)",
+                    text = stringResource(R.string.chord_progression, progression.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -213,7 +215,7 @@ fun ChordPreviewSheet(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
-                        text = "코드 간격",
+                        text = stringResource(R.string.chord_interval),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(60.dp)
@@ -225,7 +227,7 @@ fun ChordPreviewSheet(
                             onClick = { intervalSeconds = sec },
                             label = {
                                 Text(
-                                    text = if (sec == 2.5f) "2.5초" else "${sec.toInt()}초",
+                                    text = stringResource(R.string.seconds_format, if (sec == 2.5f) "2.5" else sec.toInt().toString()),
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             }
@@ -264,7 +266,7 @@ fun ChordPreviewSheet(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(Spacing.sm))
-                        Text(if (isPlaying) "정지" else "전체 재생")
+                        Text(if (isPlaying) stringResource(R.string.stop) else stringResource(R.string.play_all))
                     }
 
                     OutlinedButton(
@@ -275,7 +277,7 @@ fun ChordPreviewSheet(
                         },
                         modifier = Modifier.wrapContentWidth()
                     ) {
-                        Text("전체 삭제")
+                        Text(stringResource(R.string.clear_all))
                     }
                 }
             } else {
@@ -287,7 +289,7 @@ fun ChordPreviewSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "위에서 코드를 선택하고\n[추가] 버튼을 눌러주세요",
+                        text = stringResource(R.string.chord_progression_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -326,7 +328,7 @@ private fun ChordChip(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "제거",
+                    contentDescription = stringResource(R.string.remove),
                     modifier = Modifier.size(14.dp),
                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )

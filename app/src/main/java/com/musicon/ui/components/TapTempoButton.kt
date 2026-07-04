@@ -38,10 +38,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.Song
 import com.musicon.ui.theme.AccentGold
 import kotlinx.coroutines.Job
@@ -61,6 +63,7 @@ fun TapTempoButton(
     size: Dp = 56.dp
 ) {
     val scope = rememberCoroutineScope()
+    val tapTempoA11y = stringResource(R.string.tap_tempo_a11y)
 
     val tapTimes = remember { mutableListOf<Long>() }
     var liveBpm by remember { mutableStateOf<Int?>(null) }
@@ -164,7 +167,7 @@ fun TapTempoButton(
                         tapTimes.clear()
                     }
                 }
-                .semantics { contentDescription = "탭 템포: 리듬에 맞춰 탭하세요" }
+                .semantics { contentDescription = tapTempoA11y }
         ) {
             Icon(
                 imageVector = Icons.Default.TouchApp,

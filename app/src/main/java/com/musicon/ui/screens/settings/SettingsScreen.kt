@@ -1,6 +1,7 @@
 package com.musicon.ui.screens.settings
 
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -11,6 +12,8 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Label
@@ -21,9 +24,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,6 +39,9 @@ fun SettingsScreen(
     onNavigateToFolderManagement: () -> Unit = {},
     onNavigateToStatistics: () -> Unit = {},
     onNavigateToPDFExportSettings: () -> Unit = {},
+    onNavigateToUserGuide: () -> Unit = {},
+    onImportedSongs: () -> Unit = {},
+    onImportedSetlists: () -> Unit = {},
     exportImportViewModel: ExportImportViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -65,7 +73,7 @@ fun SettingsScreen(
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
 
-                context.startActivity(Intent.createChooser(shareIntent, "Musicon 파일 공유"))
+                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_musicon_file)))
                 exportImportViewModel.clearExportedFile()
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -73,17 +81,27 @@ fun SettingsScreen(
         }
     }
 
-    // Handle import result
+    // Handle import result — 가져오기 성공 시 해당 목록으로 이동(콘티→콘티목록, 곡→곡목록)
     LaunchedEffect(uiState.importResult) {
         uiState.importResult?.let { result ->
-            val message = when (result) {
-                is ImportResultState.Success ->
-                    "가져오기 완료: 곡 ${result.songCount}개, 콘티 ${result.setlistCount}개"
-                is ImportResultState.Error ->
-                    "가져오기 실패: ${result.message}"
+            when (result) {
+                is ImportResultState.Success -> {
+                    exportImportViewModel.clearImportResult()
+                    when {
+                        result.setlistCount > 0 -> onImportedSetlists()
+                        result.songCount > 0 -> onImportedSongs()
+                        else -> snackbarHostState.showSnackbar(
+                            context.getString(R.string.import_success, result.songCount, result.setlistCount)
+                        )
+                    }
+                }
+                is ImportResultState.Error -> {
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.import_failed, result.message)
+                    )
+                    exportImportViewModel.clearImportResult()
+                }
             }
-            snackbarHostState.showSnackbar(message)
-            exportImportViewModel.clearImportResult()
         }
     }
 
@@ -97,9 +115,7 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("설정") }
-            )
+            // 상단 제목 바 제거 — 내용을 위로 붙임
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
@@ -114,14 +130,14 @@ fun SettingsScreen(
         ) {
             // Section Management
             item {
-                SettingsSection(title = "곡 관리")
+                SettingsSection(title = stringResource(R.string.song_management))
             }
 
             item {
                 SettingsItem(
                     icon = Icons.Default.Category,
-                    title = "섹션 관리",
-                    subtitle = "섹션 이름과 색상을 커스터마이징",
+                    title = stringResource(R.string.section_management),
+                    subtitle = stringResource(R.string.section_management_desc),
                     onClick = onNavigateToSectionCustomization
                 )
             }
@@ -129,8 +145,8 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     icon = Icons.Default.Label,
-                    title = "태그 관리",
-                    subtitle = "곡과 콘티를 분류할 태그 관리",
+                    title = stringResource(R.string.tag_management),
+                    subtitle = stringResource(R.string.tag_management_desc),
                     onClick = onNavigateToTagManagement
                 )
             }
@@ -138,8 +154,8 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     icon = Icons.Default.Folder,
-                    title = "폴더 관리",
-                    subtitle = "곡을 정리할 폴더 관리",
+                    title = stringResource(R.string.folder_management),
+                    subtitle = stringResource(R.string.folder_management_desc),
                     onClick = onNavigateToFolderManagement
                 )
             }
@@ -147,8 +163,8 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     icon = Icons.Default.PictureAsPdf,
-                    title = "PDF 내보내기 설정",
-                    subtitle = "PDF 생성 시 포함할 정보 설정",
+                    title = stringResource(R.string.pdf_export_settings),
+                    subtitle = stringResource(R.string.pdf_export_settings_desc),
                     onClick = onNavigateToPDFExportSettings
                 )
             }
@@ -159,14 +175,14 @@ fun SettingsScreen(
 
             // Statistics Section
             item {
-                SettingsSection(title = "통계")
+                SettingsSection(title = stringResource(R.string.statistics))
             }
 
             item {
                 SettingsItem(
                     icon = Icons.Default.BarChart,
-                    title = "통계",
-                    subtitle = "곡, 콘티, 태그 통계 보기",
+                    title = stringResource(R.string.statistics),
+                    subtitle = stringResource(R.string.statistics_desc),
                     onClick = onNavigateToStatistics
                 )
             }
@@ -177,14 +193,14 @@ fun SettingsScreen(
 
             // Data Management Section
             item {
-                SettingsSection(title = "데이터 관리")
+                SettingsSection(title = stringResource(R.string.data_management))
             }
 
             item {
                 SettingsItem(
                     icon = Icons.Default.Upload,
-                    title = "데이터 내보내기",
-                    subtitle = if (uiState.isExporting) "내보내는 중..." else "모든 곡과 콘티를 백업 파일로 내보내기",
+                    title = stringResource(R.string.data_export),
+                    subtitle = if (uiState.isExporting) stringResource(R.string.data_exporting) else stringResource(R.string.data_export_desc),
                     onClick = if (uiState.isExporting) null else {
                         { exportImportViewModel.exportLibrary(context) }
                     },
@@ -195,8 +211,8 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     icon = Icons.Default.Download,
-                    title = "데이터 가져오기",
-                    subtitle = if (uiState.isImporting) "가져오는 중..." else "백업 파일에서 곡과 콘티 가져오기",
+                    title = stringResource(R.string.data_import),
+                    subtitle = if (uiState.isImporting) stringResource(R.string.data_importing) else stringResource(R.string.data_import_desc),
                     onClick = if (uiState.isImporting) null else {
                         { importLauncher.launch(arrayOf("*/*")) }
                     },
@@ -208,16 +224,57 @@ fun SettingsScreen(
                 Divider(modifier = Modifier.padding(vertical = Spacing.sm))
             }
 
+            // Support Section — 사용 설명서 + 문의(메일)
+            item {
+                SettingsSection(title = stringResource(R.string.support))
+            }
+
+            item {
+                SettingsItem(
+                    icon = Icons.Default.MenuBook,
+                    title = stringResource(R.string.user_guide),
+                    subtitle = stringResource(R.string.user_guide_desc),
+                    onClick = onNavigateToUserGuide
+                )
+            }
+
+            item {
+                SettingsItem(
+                    icon = Icons.Default.Email,
+                    title = stringResource(R.string.contact),
+                    subtitle = stringResource(R.string.contact_desc),
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:eunkwanbear@gmail.com")
+                            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.contact_email_subject))
+                        }
+                        try {
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            android.widget.Toast.makeText(
+                                context,
+                                context.getString(R.string.no_email_app),
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                )
+            }
+
+            item {
+                Divider(modifier = Modifier.padding(vertical = Spacing.sm))
+            }
+
             // App Info Section
             item {
-                SettingsSection(title = "앱 정보")
+                SettingsSection(title = stringResource(R.string.app_info))
             }
 
             item {
                 SettingsItem(
                     icon = Icons.Default.Info,
-                    title = "버전",
-                    subtitle = "1.5.0",
+                    title = stringResource(R.string.version),
+                    subtitle = "2.1.0",
                     onClick = null
                 )
             }
@@ -228,7 +285,7 @@ fun SettingsScreen(
 
             // About Section
             item {
-                SettingsSection(title = "정보")
+                SettingsSection(title = stringResource(R.string.info))
             }
 
             item {
@@ -245,12 +302,12 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Text(
-                            text = "콘티곰",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "뮤지션을 위한 곡 및 세트리스트 관리 앱입니다. 공연을 준비하고 곡을 체계적으로 관리하세요.",
+                            text = stringResource(R.string.app_description),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

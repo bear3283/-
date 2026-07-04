@@ -1,4 +1,326 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">콘티곰</string>
+
+    <!-- 하단 탭 -->
+    <string name="nav_songs">곡</string>
+    <string name="nav_setlists">콘티</string>
+
+    <!-- 공통 액션 -->
+    <string name="action_cancel">취소</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_confirm">확인</string>
+    <string name="action_save">저장</string>
+    <string name="action_edit">편집</string>
+    <string name="action_add">추가</string>
+    <string name="action_reset">초기화</string>
+    <string name="action_close">닫기</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_back">뒤로 가기</string>
+    <string name="action_done">완료</string>
+    <string name="action_search">검색</string>
+
+    <!-- 공통 필터/빈 상태 -->
+    <string name="filter_reset">필터 초기화</string>
+    <string name="no_filter_results">필터 결과가 없습니다</string>
+    <string name="adjust_filter">필터를 조정해 보세요</string>
+    <string name="clear_selection">선택 해제</string>
+    <string name="selected_count">%1$d개 선택됨</string>
+
+    <!-- 곡 목록 -->
+    <string name="search_songs_hint">곡 검색…</string>
+    <string name="no_songs">곡이 없습니다</string>
+    <string name="add_song_to_start">새 곡을 추가하여 시작하세요</string>
+    <string name="delete_song">곡 삭제</string>
+    <string name="delete_songs_confirm">선택한 %1$d개의 곡을 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.</string>
+    <string name="add_song">곡 추가</string>
+
+    <!-- 콘티 목록 -->
+    <string name="search_setlists_hint">콘티 검색…</string>
+    <string name="no_setlists">콘티가 없습니다</string>
+    <string name="add_setlist_to_start">새 콘티를 추가하여 공연을 준비하세요</string>
+    <string name="delete_setlist">콘티 삭제</string>
+    <string name="delete_setlists_confirm">선택한 %1$d개의 콘티를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.</string>
+    <string name="add_setlist">콘티 추가</string>
+
+    <!-- 설정 -->
+    <string name="settings">설정</string>
+    <string name="song_management">곡 관리</string>
+    <string name="section_management">섹션 관리</string>
+    <string name="section_management_desc">섹션 이름과 색상을 커스터마이징</string>
+    <string name="tag_management">태그 관리</string>
+    <string name="tag_management_desc">곡과 콘티를 분류할 태그 관리</string>
+    <string name="folder_management">폴더 관리</string>
+    <string name="folder_management_desc">곡을 정리할 폴더 관리</string>
+    <string name="pdf_export_settings">PDF 내보내기 설정</string>
+    <string name="pdf_export_settings_desc">PDF 생성 시 포함할 정보 설정</string>
+    <string name="statistics">통계</string>
+    <string name="statistics_desc">곡, 콘티, 태그 통계 보기</string>
+    <string name="data_management">데이터 관리</string>
+    <string name="data_export">데이터 내보내기</string>
+    <string name="data_exporting">내보내는 중…</string>
+    <string name="data_export_desc">모든 곡과 콘티를 백업 파일로 내보내기</string>
+    <string name="data_import">데이터 가져오기</string>
+    <string name="data_importing">가져오는 중…</string>
+    <string name="data_import_desc">백업 파일에서 곡과 콘티 가져오기</string>
+    <string name="app_info">앱 정보</string>
+    <string name="version">버전</string>
+    <string name="info">정보</string>
+    <string name="app_description">뮤지션을 위한 곡 및 세트리스트 관리 앱입니다. 공연을 준비하고 곡을 체계적으로 관리하세요.</string>
+    <string name="share_musicon_file">Musicon 파일 공유</string>
+    <string name="import_success">가져오기 완료: 곡 %1$d개, 콘티 %2$d개</string>
+    <string name="import_failed">가져오기 실패: %1$s</string>
+
+    <!-- 상세 화면 공통 -->
+    <string name="more">더보기</string>
+    <string name="chord_preview">코드 미리 듣기</string>
+    <string name="open">열기</string>
+    <string name="label_notes">노트</string>
+    <string name="label_sheet_music">악보</string>
+    <string name="label_structure">구조</string>
+    <string name="sheet_fullscreen_hint">이미지를 탭하면 전체 화면으로 볼 수 있습니다</string>
+    <string name="sheet_music_indexed">악보 %1$d</string>
+    <string name="sheet_count">%1$d개</string>
+
+    <!-- 곡 상세 -->
+    <string name="song_detail">곡 상세</string>
+    <string name="song_not_found">곡을 찾을 수 없습니다</string>
+    <string name="delete_song_confirm">이 곡을 삭제하시겠습니까?</string>
+    <string name="edit_song">곡 수정</string>
+
+    <!-- 콘티 상세 -->
+    <string name="setlist_detail">콘티 상세</string>
+    <string name="setlist_not_found">콘티를 찾을 수 없습니다</string>
+    <string name="delete_setlist_confirm">이 콘티를 삭제하시겠습니까?</string>
+    <string name="duplicate">복제</string>
+    <string name="duplicate_setlist">콘티 복제</string>
+    <string name="duplicate_setlist_confirm">이 콘티를 복제하시겠습니까?\n새 콘티가 생성됩니다.</string>
+    <string name="setlist_notes">콘티 노트</string>
+    <string name="pdf_export">PDF 내보내기</string>
+    <string name="pdf_share">PDF 공유</string>
+    <string name="pdf_layout_select">PDF 레이아웃 선택</string>
+    <string name="view_sheet_music">악보 보기</string>
+    <string name="add_songs_hint">편집 버튼을 눌러 곡을 추가하세요</string>
+    <string name="song_count">%1$d곡</string>
+
+    <!-- 문의 -->
+    <string name="support">지원</string>
+    <string name="contact">문의하기</string>
+    <string name="contact_desc">개발자에게 이메일 보내기</string>
+    <string name="contact_email_subject">콘티곰 문의</string>
+    <string name="no_email_app">이메일 앱을 찾을 수 없습니다</string>
+
+    <!-- 구조 편집기 / 섹션 -->
+    <string name="section_reorder">구조 순서변경</string>
+    <string name="edit_done">편집 완료</string>
+    <string name="section_add">섹션 추가</string>
+    <string name="section_edit">섹션 편집</string>
+    <string name="section_delete">섹션 삭제</string>
+    <string name="section_type">섹션 타입</string>
+    <string name="section_delete_confirm">이 섹션을 삭제하시겠습니까?</string>
+    <string name="section_number_optional">번호 (선택사항)</string>
+    <string name="section_number_hint">예: 1, 2, A, B, x2…</string>
+    <string name="section_custom_name">커스텀 이름</string>
+    <string name="section_custom_name_hint">예: Drop, Tag, Vamp…</string>
+    <string name="section_add_hint">위 버튼을 눌러 섹션을 추가하세요</string>
+
+    <!-- 색상/공통 -->
+    <string name="color">색상</string>
+    <string name="color_select">색상 선택</string>
+    <string name="color_change">색상 변경</string>
+    <string name="selected">선택됨</string>
+    <string name="preview">미리보기</string>
+
+    <!-- 섹션 관리 -->
+    <string name="reset_sections_confirm">모든 섹션 설정을 초기 상태로 되돌리시겠습니까?</string>
+    <string name="button_text">버튼 텍스트</string>
+    <string name="display_text">표시 텍스트</string>
+    <string name="section_button_display">버튼: %1$s | 표시: %2$s</string>
+    <string name="edit_named">%1$s 수정</string>
+
+    <!-- 태그 관리 -->
+    <string name="tag_add">태그 추가</string>
+    <string name="no_tags">태그가 없습니다</string>
+    <string name="tag_empty_hint">+ 버튼을 눌러 새 태그를 만들어보세요</string>
+    <string name="new_tag">새 태그</string>
+    <string name="edit_tag">태그 수정</string>
+    <string name="delete_tag">태그 삭제</string>
+    <string name="delete_tag_confirm">\'%1$s\' 태그를 삭제하시겠습니까? 이 태그가 적용된 모든 곡과 콘티에서 제거됩니다.</string>
+    <string name="tag_name">태그 이름</string>
+
+    <!-- 폴더 관리 -->
+    <string name="folder_add">폴더 추가</string>
+    <string name="no_folders">폴더가 없습니다</string>
+    <string name="folder_empty_hint">+ 버튼을 눌러 새 폴더를 만들어보세요</string>
+    <string name="new_folder">새 폴더</string>
+    <string name="edit_folder">폴더 수정</string>
+    <string name="delete_folder">폴더 삭제</string>
+    <string name="delete_folder_confirm">\'%1$s\' 폴더를 삭제하시겠습니까?</string>
+    <string name="folder_name">폴더 이름</string>
+
+    <!-- 곡/콘티 추가·편집 -->
+    <string name="label_key">키</string>
+    <string name="label_tempo">템포</string>
+    <string name="label_time_signature">박자</string>
+    <string name="youtube_link">YouTube 링크</string>
+    <string name="title_hint">제목을 입력하세요</string>
+    <string name="required_fields">* 필수 항목</string>
+    <string name="song_title_required">곡 제목 *</string>
+    <string name="tempo_range">템포는 %1$d~%2$d 사이여야 합니다</string>
+    <string name="no_search_results">검색 결과가 없습니다</string>
+    <string name="performance_date">공연 날짜</string>
+    <string name="select_date">날짜 선택</string>
+    <string name="new_song">새 곡 추가</string>
+    <string name="notes_hint">메모를 입력하세요…</string>
+    <string name="tap_tempo">탭 템포</string>
+    <string name="tempo_select">템포 선택</string>
+    <string name="tap_tempo_hint">리듬에 맞춰 탭하면 자동 측정</string>
+    <string name="songs_added">%1$d개 곡 추가됨</string>
+    <string name="song_list">곡 목록</string>
+    <string name="select_songs_prompt">곡을 선택해주세요</string>
+    <string name="add_songs_prompt">곡을 추가하세요</string>
+    <string name="setlist_notes_hint">공연 정보나 메모를 입력하세요…</string>
+    <string name="selected_song_not_found">선택한 곡을 찾을 수 없습니다</string>
+    <string name="move_down">아래로</string>
+    <string name="move_up">위로</string>
+    <string name="new_setlist">새 콘티</string>
+    <string name="add_count">추가 (%1$d)</string>
+    <string name="no_songs_to_add">추가할 수 있는 곡이 없습니다</string>
+    <string name="loading_setlist">콘티 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.</string>
+    <string name="setlist_title_required">콘티 제목 *</string>
+    <string name="edit_setlist">콘티 편집</string>
+    <string name="edit_setlist_song">콘티 곡 편집</string>
+    <string name="memo">메모</string>
+    <string name="memo_hint">곡에 대한 메모나 특이사항을 입력하세요</string>
+    <string name="setlist_item_edit_notice">이 화면에서 수정한 내용은 콘티에만 적용되며, 원곡에는 영향을 주지 않습니다.</string>
+    <string name="select_song_title">곡 선택</string>
+    <string name="added_count">추가됨 (%1$d)</string>
+
+    <!-- PDF 내보내기 설정 -->
+    <string name="pdf_text_size">글자 크기</string>
+    <string name="pdf_text_size_all">전체 글자 크기</string>
+    <string name="pdf_setlist_info">콘티 정보</string>
+    <string name="pdf_setlist_title">콘티 제목</string>
+    <string name="pdf_song_info">곡 정보</string>
+    <string name="pdf_song_number">곡 번호</string>
+    <string name="pdf_song_title">곡 제목</string>
+    <string name="pdf_song_structure">곡 구조</string>
+    <string name="reset_to_defaults">기본값으로 초기화</string>
+
+    <!-- 정렬/필터 -->
+    <string name="sort_newest">최신순</string>
+    <string name="sort_oldest">오래된순</string>
+    <string name="sort_title_asc">제목 오름차순</string>
+    <string name="sort_title_desc">제목 내림차순</string>
+    <string name="sort_tempo_asc">템포 오름차순</string>
+    <string name="sort_tempo_desc">템포 내림차순</string>
+    <string name="sort_favorites_first">즐겨찾기 먼저</string>
+    <string name="sort_performance_date">공연일순</string>
+    <string name="filter_mode_or">하나라도 포함</string>
+    <string name="filter_mode_and">모두 포함</string>
+
+    <!-- 정렬바 / 필터 시트 -->
+    <string name="favorites">즐겨찾기</string>
+    <string name="filter">필터</string>
+    <string name="filter_count">필터 (%1$d)</string>
+    <string name="label_tag">태그</string>
+    <string name="label_folder">폴더</string>
+    <string name="all">전체</string>
+    <string name="apply">적용</string>
+
+    <!-- 통계 -->
+    <string name="summary">요약</string>
+    <string name="total_songs">전체 곡</string>
+    <string name="total_setlists">전체 콘티</string>
+    <string name="detailed_stats">상세 통계</string>
+    <string name="sheet_image_count">악보 이미지 수</string>
+    <string name="section_total_count">섹션 총 개수</string>
+    <string name="count_pages">%1$d장</string>
+
+    <!-- 섹션 세트(템플릿) -->
+    <string name="template_management">세트 관리</string>
+    <string name="template_add">세트 추가</string>
+    <string name="no_templates">섹션 세트가 없습니다</string>
+    <string name="template_empty_hint">자주 사용하는 섹션 구성을 세트로 저장하세요</string>
+    <string name="template_delete">세트 삭제</string>
+    <string name="delete_template_confirm">\'%1$s\' 세트를 삭제하시겠습니까?</string>
+    <string name="new_template">새 세트</string>
+    <string name="edit_template">세트 편집</string>
+    <string name="template_name">세트 이름</string>
+    <string name="template_name_required">세트 이름 *</string>
+    <string name="template_name_hint">세트 이름을 입력하세요</string>
+    <string name="section_config">섹션 구성 (%1$d)</string>
+    <string name="min_one_section">최소 1개의 섹션을 추가하세요</string>
+    <string name="custom_label_required">커스텀 라벨 *</string>
+    <string name="reorder">순서 변경</string>
+    <string name="template_section_count">%1$d개 섹션</string>
+    <string name="move_up_item">위로 이동</string>
+    <string name="move_down_item">아래로 이동</string>
+
+    <!-- 코드 미리 듣기 -->
+    <string name="chord_root">근음</string>
+    <string name="chord_basic_only">기본만</string>
+    <string name="chord_extended">확장 코드</string>
+    <string name="chord_type">코드 종류</string>
+    <string name="chord_interval">코드 간격</string>
+    <string name="chord_progression">코드 진행 (%1$d개)</string>
+    <string name="chord_progression_hint">위에서 코드를 선택하고\n[추가] 버튼을 눌러주세요</string>
+    <string name="clear_all">전체 삭제</string>
+    <string name="play_all">전체 재생</string>
+    <string name="stop">정지</string>
+    <string name="remove">제거</string>
+    <string name="seconds_format">%1$s초</string>
+
+    <!-- 악보 이미지 -->
+    <string name="sheet_music_images">악보 이미지</string>
+    <string name="add_sheet_image">악보 이미지 추가</string>
+    <string name="add_image">이미지 추가</string>
+    <string name="select_from_gallery_or_files">갤러리 또는 파일에서 선택</string>
+    <string name="select_from_gallery">갤러리에서 선택</string>
+    <string name="select_from_gallery_desc">사진 앱의 이미지 선택</string>
+    <string name="select_from_files">파일에서 선택</string>
+    <string name="select_from_files_desc">모든 파일에서 이미지 선택</string>
+    <string name="no_sheet_music">악보가 없습니다</string>
+    <string name="sheet_pager">악보 %1$d / %2$d</string>
+
+    <!-- 태그 선택 -->
+    <string name="select_tag">태그 선택</string>
+    <string name="no_tags_create">태그가 없습니다. 새 태그를 만들어보세요!</string>
+    <string name="create_tag">새 태그 만들기</string>
+    <string name="create">생성</string>
+
+    <!-- 기타 -->
+    <string name="not_selected">선택 안 됨</string>
+    <string name="remove_tag">태그 제거</string>
+    <string name="tap_tempo_a11y">탭 템포: 리듬에 맞춰 탭하세요</string>
+    <string name="pdf_layout_portrait">세로 1단</string>
+    <string name="pdf_layout_landscape">가로 2단</string>
+    <string name="import_dialog_title">Musicon 파일 가져오기</string>
+    <string name="import_dialog_message">공유받은 .musicon 파일을 가져오시겠습니까?\n기존 데이터와 병합됩니다.</string>
+    <string name="import_action">가져오기</string>
+
+    <!-- 공유 -->
+    <string name="share">공유</string>
+    <string name="share_song">곡 공유</string>
+    <string name="share_setlist">콘티 공유</string>
+    <string name="share_failed">공유 준비 실패</string>
+    <string name="share_youtube_header">▶️ YouTube</string>
+    <string name="share_open_hint">받는 방법: 콘티곰 앱에서 이 파일을 열거나, 설정 → 데이터 가져오기로 불러오세요.</string>
+    <string name="share_no_app">앱이 없으신가요? 아래에서 받으세요 👇</string>
+    <string name="share_store_url" translatable="false">https://apps.apple.com/app/id6754223184</string>
+
+    <!-- 사용 설명서 -->
+    <string name="user_guide">사용 설명서</string>
+    <string name="user_guide_desc">앱 사용법 안내</string>
+    <string name="user_guide_intro">궁금한 항목을 눌러 자세한 사용법을 확인하세요.</string>
+    <string name="guide_song_title">곡 추가하기</string>
+    <string name="guide_song_body">곡 목록에서 오른쪽 아래 + 버튼을 눌러 새 곡을 만듭니다.\n제목·코드·템포·박자를 입력하고, 구조(인트로·벌스·코러스 등)와 악보 이미지를 추가할 수 있어요.\n곡 상세에서 구조 오른쪽의 정렬 아이콘을 켜면 순서를 편집할 수 있습니다.</string>
+    <string name="guide_setlist_title">콘티 만들기</string>
+    <string name="guide_setlist_body">콘티 목록에서 + 버튼으로 새 콘티를 만들고 곡을 추가하세요.\n각 곡의 코드·템포·구조는 콘티 안에서 따로 조정할 수 있어, 원곡은 그대로 두고 이번 콘티용으로만 바꿀 수 있습니다.\n공연 모드로 악보를 크게 넘겨볼 수 있어요.</string>
+    <string name="guide_share_title">곡·콘티 공유하기</string>
+    <string name="guide_share_body">곡 상세 또는 콘티 상세 화면에서 오른쪽 위 ⋯ 메뉴 → 공유를 누르세요.\n카드 이미지 + 텍스트 + 데이터 파일(.musicon)이 함께 전송됩니다.\n카카오톡·이메일 등 원하는 곳으로 보내면 됩니다.</string>
+    <string name="guide_import_title">공유받은 파일 가져오기</string>
+    <string name="guide_import_body">받은 .musicon 파일을 탭해서 콘티곰으로 열거나, 설정 → 데이터 가져오기에서 파일을 선택하세요.\n같은 이름이 있어도 덮어쓰지 않고 (1), (2) 처럼 번호를 붙여 새로 추가됩니다.\n곡을 가져오면 곡 목록으로, 콘티를 가져오면 콘티 목록으로 이동합니다.</string>
+    <string name="guide_pdf_title">PDF로 내보내기</string>
+    <string name="guide_pdf_body">콘티 상세에서 ⋯ 메뉴 → PDF 내보내기를 누르면 악보가 포함된 PDF가 만들어집니다.\n설정 → PDF 내보내기 설정에서 레이아웃(세로/가로)과 글자 크기를 조절할 수 있어요.</string>
 </resources>

@@ -21,14 +21,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
+import com.musicon.data.export.MusiconExporter
+import com.musicon.domain.model.SectionCustomization
+import com.musicon.util.ShareImageGenerator
+import com.musicon.util.ShareTextBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.musicon.ui.components.Badge
 import com.musicon.ui.components.FlowLayout
 import com.musicon.ui.components.PageIndicator
 import com.musicon.ui.components.SectionChip
+import com.musicon.ui.components.SongStructureEditor
 import com.musicon.ui.components.chord.ChordPreviewSheet
 import com.musicon.ui.components.image.SheetMusicViewer
+import com.musicon.ui.theme.BadgeKeyColor
+import com.musicon.ui.theme.BadgeTempoColor
+import com.musicon.ui.theme.BadgeTimeColor
 import com.musicon.ui.theme.Spacing
 import java.util.UUID
 
@@ -44,7 +58,41 @@ fun SongDetailScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showSheetMusicViewer by remember { mutableStateOf(false) }
     var showChordPreview by remember { mutableStateOf(false) }
+    var showMoreMenu by remember { mutableStateOf(false) }
     var selectedImageIndex by remember { mutableStateOf(0) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    // 이 곡을 카드 이미지 + 텍스트 + .musicon 파일로 함께 공유(서버 불필요)
+    fun shareSong() {
+        val song = uiState.song ?: return
+        scope.launch {
+            try {
+                val authority = "${context.packageName}.fileprovider"
+                val (imageFile, dataFile) = withContext(Dispatchers.IO) {
+                    val img = ShareImageGenerator.generateSongImage(context, song, SectionCustomization.getDefaults())
+                    val data = MusiconExporter(context).exportSong(song)
+                    img to data
+                }
+                val imageUri = FileProvider.getUriForFile(context, authority, imageFile)
+                val dataUri = FileProvider.getUriForFile(context, authority, dataFile)
+                val text = ShareTextBuilder.build(context, song.title, null, listOfNotNull(song.youtubeLink))
+                val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                    type = "*/*"
+                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf<android.net.Uri>(imageUri, dataUri))
+                    putExtra(Intent.EXTRA_TEXT, text)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_song)))
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(
+                    context,
+                    context.getString(R.string.share_failed),
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
 
     LaunchedEffect(songId) {
         viewModel.loadSong(songId)
@@ -58,33 +106,64 @@ fun SongDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.song?.title ?: "곡 상세") },
+                title = { Text(uiState.song?.title ?: stringResource(R.string.song_detail)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showChordPreview = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Piano,
-                            contentDescription = "코드 미리 듣기"
-                        )
-                    }
-                    IconButton(onClick = { uiState.song?.let { onEditClick(it.id) } }) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "편집"
-                        )
-                    }
-                    IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "삭제"
-                        )
+                    // 편집은 곡 정보 행의 편집 버튼으로 일원화. 나머지는 ⋯ 메뉴.
+                    Box {
+                        IconButton(onClick = { showMoreMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.more)
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showMoreMenu,
+                            onDismissRequest = { showMoreMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.share)) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    shareSong()
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Share, contentDescription = null)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.chord_preview)) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showChordPreview = true
+                                },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Piano, contentDescription = null)
+                                }
+                            )
+                            Divider()
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_delete)) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showDeleteDialog = true
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             )
@@ -109,13 +188,12 @@ fun SongDetailScreen(
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("곡을 찾을 수 없습니다")
+                    Text(stringResource(R.string.song_not_found))
                 }
             }
 
             else -> {
                 val song = uiState.song!!
-                val context = LocalContext.current
 
                 LazyColumn(
                     modifier = Modifier
@@ -124,81 +202,60 @@ fun SongDetailScreen(
                     contentPadding = PaddingValues(Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xl)
                 ) {
-                    // Title and Metadata
+                    // Title and Metadata — 정보(키/템포/박자) 인라인 편집 (iOS 스타일)
                     item {
+                        // 제목은 상단 네비게이션 타이틀에 있으므로 제외.
+                        // 정보(키/템포/박자) 배지 + 편집 버튼(전체 편집 열기)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = song.title,
-                                style = MaterialTheme.typography.displaySmall,
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            // Song Info (Key, Tempo, Time Signature)
                             song.key?.let { key ->
                                 Badge(
                                     text = key,
-                                    textStyle = MaterialTheme.typography.bodyMedium
+                                    backgroundColor = BadgeKeyColor.copy(alpha = 0.15f),
+                                    textColor = BadgeKeyColor,
+                                    textStyle = MaterialTheme.typography.titleMedium
                                 )
                             }
                             song.tempo?.let { tempo ->
                                 Badge(
                                     text = "♩ = $tempo",
-                                    textStyle = MaterialTheme.typography.bodyMedium
+                                    backgroundColor = BadgeTempoColor.copy(alpha = 0.15f),
+                                    textColor = BadgeTempoColor,
+                                    textStyle = MaterialTheme.typography.titleMedium
                                 )
                             }
                             song.timeSignature?.let { ts ->
                                 Badge(
                                     text = ts,
-                                    textStyle = MaterialTheme.typography.bodyMedium
+                                    backgroundColor = BadgeTimeColor.copy(alpha = 0.15f),
+                                    textColor = BadgeTimeColor,
+                                    textStyle = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            IconButton(onClick = { onEditClick(song.id) }) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = stringResource(R.string.action_edit),
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
                     }
 
-                    // Song Structure
-                    if (song.sections.isNotEmpty()) {
-                        item {
-                            Card {
-                                Column(
-                                    modifier = Modifier.padding(Spacing.lg),
-                                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
-                                ) {
-                                    Text(
-                                        text = "구조",
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-
-                                    FlowLayout(
-                                        horizontalSpacing = Spacing.sm,
-                                        verticalSpacing = Spacing.sm
-                                    ) {
-                                        song.sections.sortedBy { it.order }.forEachIndexed { index, section ->
-                                            Row(
-                                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                SectionChip(
-                                                    sectionType = section.type,
-                                                    label = section.displayLabel
-                                                )
-                                                if (index < song.sections.size - 1) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.ArrowForward,
-                                                        contentDescription = null,
-                                                        modifier = Modifier.size(16.dp),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                    // Song Structure — 추가 팔레트 + 순서변경(드래그)을 상세 진입 즉시 항상 표시.
+                    // (별도 편집 토글 없이 상단 팔레트로 바로 추가, 칩을 드래그해 순서 변경)
+                    item {
+                        SongStructureEditor(
+                            songId = song.id,
+                            sections = song.sections,
+                            onSectionsChanged = { newSections ->
+                                viewModel.updateDetailSong(song.copy(sections = newSections))
                             }
-                        }
+                        )
                     }
 
                     // YouTube Link
@@ -238,7 +295,7 @@ fun SongDetailScreen(
                                     }
                                     Icon(
                                         imageVector = Icons.Default.ArrowForward,
-                                        contentDescription = "열기",
+                                        contentDescription = stringResource(R.string.open),
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
@@ -250,8 +307,8 @@ fun SongDetailScreen(
                     if (song.sheetMusicImages.isNotEmpty()) {
                         item {
                             Text(
-                                text = "악보",
-                                style = MaterialTheme.typography.titleMedium
+                                text = stringResource(R.string.label_sheet_music),
+                                style = MaterialTheme.typography.titleLarge
                             )
                         }
 
@@ -285,7 +342,7 @@ fun SongDetailScreen(
                                         bitmap?.let {
                                             Image(
                                                 bitmap = it.asImageBitmap(),
-                                                contentDescription = "악보 ${page + 1}",
+                                                contentDescription = stringResource(R.string.sheet_music_indexed, page + 1),
                                                 modifier = Modifier.fillMaxWidth(),
                                                 contentScale = ContentScale.FillWidth,
                                                 alignment = Alignment.TopCenter
@@ -307,7 +364,7 @@ fun SongDetailScreen(
 
                                 // Hint text
                                 Text(
-                                    text = "이미지를 탭하면 전체 화면으로 볼 수 있습니다",
+                                    text = stringResource(R.string.sheet_fullscreen_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -324,7 +381,7 @@ fun SongDetailScreen(
                                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                                 ) {
                                     Text(
-                                        text = "노트",
+                                        text = stringResource(R.string.label_notes),
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                     Text(
@@ -344,8 +401,8 @@ fun SongDetailScreen(
         if (showDeleteDialog) {
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = false },
-                title = { Text("곡 삭제") },
-                text = { Text("이 곡을 삭제하시겠습니까?") },
+                title = { Text(stringResource(R.string.delete_song)) },
+                text = { Text(stringResource(R.string.delete_song_confirm)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -356,12 +413,12 @@ fun SongDetailScreen(
                             showDeleteDialog = false
                         }
                     ) {
-                        Text("삭제", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showDeleteDialog = false }) {
-                        Text("취소")
+                        Text(stringResource(R.string.action_cancel))
                     }
                 }
             )

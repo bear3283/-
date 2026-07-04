@@ -17,7 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -40,30 +42,6 @@ import com.musicon.ui.screens.settings.SettingsScreen
 import com.musicon.ui.theme.rememberWindowSizeClass
 import java.util.UUID
 
-sealed class BottomNavItem(
-    val route: String,
-    val icon: ImageVector,
-    val label: String
-) {
-    object Songs : BottomNavItem(
-        route = Screen.Songs.route,
-        icon = Icons.Default.LibraryMusic,
-        label = "곡"
-    )
-
-    object Setlists : BottomNavItem(
-        route = Screen.Setlists.route,
-        icon = Icons.Default.QueueMusic,
-        label = "콘티"
-    )
-
-    object Settings : BottomNavItem(
-        route = Screen.Settings.route,
-        icon = Icons.Default.Settings,
-        label = "설정"
-    )
-}
-
 @Composable
 fun MusiconNavHost(
     navController: NavHostController = rememberNavController(),
@@ -85,16 +63,36 @@ fun MusiconNavHost(
         if (pendingUri != null) showImportConfirmDialog = true
     }
 
+    // 상단 탭(곡/콘티/설정)으로 이동하는 헬퍼
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    // 파일 열기(ACTION_VIEW) 경로의 가져오기 결과 — 성공 시 해당 목록으로 이동
     LaunchedEffect(importUiState.importResult) {
         importUiState.importResult?.let { result ->
-            val message = when (result) {
-                is ImportResultState.Success ->
-                    "가져오기 완료: 곡 ${result.songCount}개, 콘티 ${result.setlistCount}개"
-                is ImportResultState.Error ->
-                    "가져오기 실패: ${result.message}"
+            when (result) {
+                is ImportResultState.Success -> {
+                    importViewModel.clearImportResult()
+                    when {
+                        result.setlistCount > 0 -> navigateToTab(Screen.Setlists.route)
+                        result.songCount > 0 -> navigateToTab(Screen.Songs.route)
+                        else -> snackbarHostState.showSnackbar(
+                            context.getString(R.string.import_success, result.songCount, result.setlistCount)
+                        )
+                    }
+                }
+                is ImportResultState.Error -> {
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.import_failed, result.message)
+                    )
+                    importViewModel.clearImportResult()
+                }
             }
-            snackbarHostState.showSnackbar(message)
-            importViewModel.clearImportResult()
         }
     }
 
@@ -105,8 +103,8 @@ fun MusiconNavHost(
                 showImportConfirmDialog = false
                 pendingUri = null
             },
-            title = { Text("Musicon 파일 가져오기") },
-            text = { Text("공유받은 .musicon 파일을 가져오시겠습니까?\n기존 데이터와 병합됩니다.") },
+            title = { Text(stringResource(R.string.import_dialog_title)) },
+            text = { Text(stringResource(R.string.import_dialog_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -115,7 +113,7 @@ fun MusiconNavHost(
                         pendingUri = null
                     }
                 ) {
-                    Text("가져오기")
+                    Text(stringResource(R.string.import_action))
                 }
             },
             dismissButton = {
@@ -125,7 +123,7 @@ fun MusiconNavHost(
                         pendingUri = null
                     }
                 ) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -310,7 +308,19 @@ fun MusiconNavHost(
                     },
                     onNavigateToPDFExportSettings = {
                         navController.navigate(Screen.PDFExportSettings.route)
-                    }
+                    },
+                    onNavigateToUserGuide = {
+                        navController.navigate(Screen.UserGuide.route)
+                    },
+                    onImportedSongs = { navigateToTab(Screen.Songs.route) },
+                    onImportedSetlists = { navigateToTab(Screen.Setlists.route) }
+                )
+            }
+
+            // User Guide
+            composable(Screen.UserGuide.route) {
+                com.musicon.ui.screens.settings.UserGuideScreen(
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 

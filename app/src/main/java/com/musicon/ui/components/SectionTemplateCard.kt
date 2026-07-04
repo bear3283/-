@@ -10,8 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.SectionTemplate
 import com.musicon.ui.theme.IconSize
 import com.musicon.ui.theme.Spacing
@@ -46,7 +48,7 @@ fun SectionTemplateCard(
             if (showDragHandle) {
                 Icon(
                     imageVector = Icons.Default.DragHandle,
-                    contentDescription = "순서 변경",
+                    contentDescription = stringResource(R.string.reorder),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -83,7 +85,7 @@ fun SectionTemplateCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Item Count Badge
-                    Badge(text = "${template.itemCount}개 섹션")
+                    Badge(text = stringResource(R.string.template_section_count, template.itemCount))
 
                     // Created Date
                     Text(
@@ -110,7 +112,7 @@ fun SectionTemplateCard(
                 IconButton(onClick = onDelete) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "삭제",
+                        contentDescription = stringResource(R.string.action_delete),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }

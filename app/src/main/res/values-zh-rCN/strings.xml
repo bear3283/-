@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 底部标签 -->
+    <string name="nav_songs">歌曲</string>
+    <string name="nav_setlists">歌单</string>
+
+    <!-- 通用操作 -->
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_confirm">确定</string>
+    <string name="action_save">保存</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_add">添加</string>
+    <string name="action_reset">重置</string>
+    <string name="action_close">关闭</string>
+    <string name="action_retry">重试</string>
+    <string name="action_back">返回</string>
+    <string name="action_done">完成</string>
+    <string name="action_search">搜索</string>
+
+    <!-- 通用筛选／空状态 -->
+    <string name="filter_reset">重置筛选</string>
+    <string name="no_filter_results">没有符合筛选条件的结果</string>
+    <string name="adjust_filter">请调整筛选条件</string>
+    <string name="clear_selection">取消选择</string>
+    <string name="selected_count">已选择 %1$d 项</string>
+
+    <!-- 歌曲列表 -->
+    <string name="search_songs_hint">搜索歌曲…</string>
+    <string name="no_songs">暂无歌曲</string>
+    <string name="add_song_to_start">添加新歌曲以开始</string>
+    <string name="delete_song">删除歌曲</string>
+    <string name="delete_songs_confirm">确定删除所选的 %1$d 首歌曲吗？\n此操作无法撤销。</string>
+    <string name="add_song">添加歌曲</string>
+
+    <!-- 歌单列表 -->
+    <string name="search_setlists_hint">搜索歌单…</string>
+    <string name="no_setlists">暂无歌单</string>
+    <string name="add_setlist_to_start">添加新歌单以准备演出</string>
+    <string name="delete_setlist">删除歌单</string>
+    <string name="delete_setlists_confirm">确定删除所选的 %1$d 个歌单吗？\n此操作无法撤销。</string>
+    <string name="add_setlist">添加歌单</string>
+
+    <!-- 设置 -->
+    <string name="settings">设置</string>
+    <string name="song_management">歌曲管理</string>
+    <string name="section_management">段落管理</string>
+    <string name="section_management_desc">自定义段落名称和颜色</string>
+    <string name="tag_management">标签管理</string>
+    <string name="tag_management_desc">管理用于分类歌曲和歌单的标签</string>
+    <string name="folder_management">文件夹管理</string>
+    <string name="folder_management_desc">管理用于整理歌曲的文件夹</string>
+    <string name="pdf_export_settings">PDF 导出设置</string>
+    <string name="pdf_export_settings_desc">设置生成 PDF 时包含的信息</string>
+    <string name="statistics">统计</string>
+    <string name="statistics_desc">查看歌曲、歌单和标签统计</string>
+    <string name="data_management">数据管理</string>
+    <string name="data_export">导出数据</string>
+    <string name="data_exporting">正在导出…</string>
+    <string name="data_export_desc">将所有歌曲和歌单导出到备份文件</string>
+    <string name="data_import">导入数据</string>
+    <string name="data_importing">正在导入…</string>
+    <string name="data_import_desc">从备份文件导入歌曲和歌单</string>
+    <string name="app_info">应用信息</string>
+    <string name="version">版本</string>
+    <string name="info">关于</string>
+    <string name="app_description">一款面向音乐人的歌曲与歌单管理应用。为演出做准备，系统地管理你的歌曲。</string>
+    <string name="share_musicon_file">分享 Musicon 文件</string>
+    <string name="import_success">导入完成：歌曲 %1$d 首，歌单 %2$d 个</string>
+    <string name="import_failed">导入失败：%1$s</string>
+
+    <!-- 详情页面（通用） -->
+    <string name="more">更多</string>
+    <string name="chord_preview">试听和弦</string>
+    <string name="open">打开</string>
+    <string name="label_notes">备注</string>
+    <string name="label_sheet_music">乐谱</string>
+    <string name="label_structure">段落</string>
+    <string name="sheet_fullscreen_hint">点按图片可全屏查看</string>
+    <string name="sheet_music_indexed">乐谱 %1$d</string>
+    <string name="sheet_count">%1$d张</string>
+
+    <!-- 歌曲详情 -->
+    <string name="song_detail">歌曲详情</string>
+    <string name="song_not_found">未找到歌曲</string>
+    <string name="delete_song_confirm">确定删除这首歌曲吗？</string>
+    <string name="edit_song">编辑歌曲</string>
+
+    <!-- 歌单详情 -->
+    <string name="setlist_detail">歌单详情</string>
+    <string name="setlist_not_found">未找到歌单</string>
+    <string name="delete_setlist_confirm">确定删除这个歌单吗？</string>
+    <string name="duplicate">复制</string>
+    <string name="duplicate_setlist">复制歌单</string>
+    <string name="duplicate_setlist_confirm">确定复制这个歌单吗？\n将创建一个新歌单。</string>
+    <string name="setlist_notes">歌单备注</string>
+    <string name="pdf_export">导出 PDF</string>
+    <string name="pdf_share">分享 PDF</string>
+    <string name="pdf_layout_select">选择 PDF 布局</string>
+    <string name="view_sheet_music">查看乐谱</string>
+    <string name="add_songs_hint">点按编辑按钮以添加歌曲</string>
+    <string name="song_count">%1$d 首</string>
+
+    <!-- 支持 -->
+    <string name="support">支持</string>
+    <string name="contact">联系我们</string>
+    <string name="contact_desc">给开发者发送邮件</string>
+    <string name="contact_email_subject">Musicon 咨询</string>
+    <string name="no_email_app">未找到邮件应用</string>
+
+    <!-- 段落编辑器 / 段落 -->
+    <string name="section_reorder">调整顺序</string>
+    <string name="edit_done">完成</string>
+    <string name="section_add">添加段落</string>
+    <string name="section_edit">编辑段落</string>
+    <string name="section_delete">删除段落</string>
+    <string name="section_type">段落类型</string>
+    <string name="section_delete_confirm">确定删除这个段落吗？</string>
+    <string name="section_number_optional">编号（可选）</string>
+    <string name="section_number_hint">例：1、2、A、B、x2…</string>
+    <string name="section_custom_name">自定义名称</string>
+    <string name="section_custom_name_hint">例：Drop、Tag、Vamp…</string>
+    <string name="section_add_hint">点按上方按钮以添加段落</string>
+
+    <!-- 颜色 / 通用 -->
+    <string name="color">颜色</string>
+    <string name="color_select">选择颜色</string>
+    <string name="color_change">更改颜色</string>
+    <string name="selected">已选择</string>
+    <string name="preview">预览</string>
+
+    <!-- 段落管理 -->
+    <string name="reset_sections_confirm">确定将所有段落设置恢复为初始状态吗？</string>
+    <string name="button_text">按钮文字</string>
+    <string name="display_text">显示文字</string>
+    <string name="section_button_display">按钮：%1$s ｜ 显示：%2$s</string>
+    <string name="edit_named">编辑%1$s</string>
+
+    <!-- 标签管理 -->
+    <string name="tag_add">添加标签</string>
+    <string name="no_tags">暂无标签</string>
+    <string name="tag_empty_hint">点按 + 按钮以创建新标签</string>
+    <string name="new_tag">新标签</string>
+    <string name="edit_tag">编辑标签</string>
+    <string name="delete_tag">删除标签</string>
+    <string name="delete_tag_confirm">确定删除标签“%1$s”吗？将从所有使用它的歌曲和歌单中移除。</string>
+    <string name="tag_name">标签名称</string>
+
+    <!-- 文件夹管理 -->
+    <string name="folder_add">添加文件夹</string>
+    <string name="no_folders">暂无文件夹</string>
+    <string name="folder_empty_hint">点按 + 按钮以创建新文件夹</string>
+    <string name="new_folder">新文件夹</string>
+    <string name="edit_folder">编辑文件夹</string>
+    <string name="delete_folder">删除文件夹</string>
+    <string name="delete_folder_confirm">确定删除文件夹“%1$s”吗？</string>
+    <string name="folder_name">文件夹名称</string>
+
+    <!-- 歌曲/歌单添加·编辑 -->
+    <string name="label_key">调号</string>
+    <string name="label_tempo">速度</string>
+    <string name="label_time_signature">拍号</string>
+    <string name="youtube_link">YouTube 链接</string>
+    <string name="title_hint">请输入标题</string>
+    <string name="required_fields">* 必填项</string>
+    <string name="song_title_required">歌曲标题 *</string>
+    <string name="tempo_range">速度必须在 %1$d~%2$d 之间</string>
+    <string name="no_search_results">没有搜索结果</string>
+    <string name="performance_date">演出日期</string>
+    <string name="select_date">选择日期</string>
+    <string name="new_song">添加歌曲</string>
+    <string name="notes_hint">输入备注…</string>
+    <string name="tap_tempo">点击测速</string>
+    <string name="tempo_select">选择速度</string>
+    <string name="tap_tempo_hint">跟随节奏点击可自动测量</string>
+    <string name="songs_added">已添加 %1$d 首歌曲</string>
+    <string name="song_list">歌曲列表</string>
+    <string name="select_songs_prompt">请选择歌曲</string>
+    <string name="add_songs_prompt">请添加歌曲</string>
+    <string name="setlist_notes_hint">输入演出信息或备注…</string>
+    <string name="selected_song_not_found">未找到所选歌曲</string>
+    <string name="move_down">下移</string>
+    <string name="move_up">上移</string>
+    <string name="new_setlist">新歌单</string>
+    <string name="add_count">添加 (%1$d)</string>
+    <string name="no_songs_to_add">没有可添加的歌曲</string>
+    <string name="loading_setlist">正在加载歌单，请稍后再试。</string>
+    <string name="setlist_title_required">歌单标题 *</string>
+    <string name="edit_setlist">编辑歌单</string>
+    <string name="edit_setlist_song">编辑歌单歌曲</string>
+    <string name="memo">备注</string>
+    <string name="memo_hint">输入关于该歌曲的备注或特别说明</string>
+    <string name="setlist_item_edit_notice">此处的修改仅应用于该歌单，不会影响原歌曲。</string>
+    <string name="select_song_title">选择歌曲</string>
+    <string name="added_count">已添加 (%1$d)</string>
+
+    <!-- PDF 导出设置 -->
+    <string name="pdf_text_size">文字大小</string>
+    <string name="pdf_text_size_all">整体文字大小</string>
+    <string name="pdf_setlist_info">歌单信息</string>
+    <string name="pdf_setlist_title">歌单标题</string>
+    <string name="pdf_song_info">歌曲信息</string>
+    <string name="pdf_song_number">歌曲编号</string>
+    <string name="pdf_song_title">歌曲标题</string>
+    <string name="pdf_song_structure">歌曲段落</string>
+    <string name="reset_to_defaults">恢复默认</string>
+
+    <!-- 排序/筛选 -->
+    <string name="sort_newest">最新</string>
+    <string name="sort_oldest">最早</string>
+    <string name="sort_title_asc">标题升序</string>
+    <string name="sort_title_desc">标题降序</string>
+    <string name="sort_tempo_asc">速度升序</string>
+    <string name="sort_tempo_desc">速度降序</string>
+    <string name="sort_favorites_first">收藏优先</string>
+    <string name="sort_performance_date">按演出日期</string>
+    <string name="filter_mode_or">包含任一</string>
+    <string name="filter_mode_and">包含全部</string>
+
+    <!-- 排序栏/筛选面板 -->
+    <string name="favorites">收藏</string>
+    <string name="filter">筛选</string>
+    <string name="filter_count">筛选 (%1$d)</string>
+    <string name="label_tag">标签</string>
+    <string name="label_folder">文件夹</string>
+    <string name="all">全部</string>
+    <string name="apply">应用</string>
+
+    <!-- 统计 -->
+    <string name="summary">摘要</string>
+    <string name="total_songs">歌曲总数</string>
+    <string name="total_setlists">歌单总数</string>
+    <string name="detailed_stats">详细统计</string>
+    <string name="sheet_image_count">乐谱图片数</string>
+    <string name="section_total_count">段落总数</string>
+    <string name="count_pages">%1$d张</string>
+
+    <!-- 段落套组（模板） -->
+    <string name="template_management">套组管理</string>
+    <string name="template_add">添加套组</string>
+    <string name="no_templates">暂无段落套组</string>
+    <string name="template_empty_hint">将常用的段落组合保存为套组</string>
+    <string name="template_delete">删除套组</string>
+    <string name="delete_template_confirm">确定删除套组“%1$s”吗？</string>
+    <string name="new_template">新套组</string>
+    <string name="edit_template">编辑套组</string>
+    <string name="template_name">套组名称</string>
+    <string name="template_name_required">套组名称 *</string>
+    <string name="template_name_hint">请输入套组名称</string>
+    <string name="section_config">段落构成 (%1$d)</string>
+    <string name="min_one_section">请至少添加一个段落</string>
+    <string name="custom_label_required">自定义标签 *</string>
+    <string name="reorder">调整顺序</string>
+    <string name="template_section_count">%1$d 个段落</string>
+    <string name="move_up_item">上移</string>
+    <string name="move_down_item">下移</string>
+
+    <!-- 和弦试听 -->
+    <string name="chord_root">根音</string>
+    <string name="chord_basic_only">仅基本</string>
+    <string name="chord_extended">扩展和弦</string>
+    <string name="chord_type">和弦类型</string>
+    <string name="chord_interval">和弦间隔</string>
+    <string name="chord_progression">和弦进行 (%1$d)</string>
+    <string name="chord_progression_hint">在上方选择和弦并\n点按[添加]按钮</string>
+    <string name="clear_all">全部清除</string>
+    <string name="play_all">全部播放</string>
+    <string name="stop">停止</string>
+    <string name="remove">移除</string>
+    <string name="seconds_format">%1$s秒</string>
+
+    <!-- 乐谱图片 -->
+    <string name="sheet_music_images">乐谱图片</string>
+    <string name="add_sheet_image">添加乐谱图片</string>
+    <string name="add_image">添加图片</string>
+    <string name="select_from_gallery_or_files">从相册或文件选择</string>
+    <string name="select_from_gallery">从相册选择</string>
+    <string name="select_from_gallery_desc">从照片应用选择图片</string>
+    <string name="select_from_files">从文件选择</string>
+    <string name="select_from_files_desc">从所有文件选择图片</string>
+    <string name="no_sheet_music">暂无乐谱</string>
+    <string name="sheet_pager">乐谱 %1$d / %2$d</string>
+
+    <!-- 标签选择 -->
+    <string name="select_tag">选择标签</string>
+    <string name="no_tags_create">暂无标签。创建一个新标签吧！</string>
+    <string name="create_tag">创建新标签</string>
+    <string name="create">创建</string>
+
+    <!-- 其他 -->
+    <string name="not_selected">未选择</string>
+    <string name="remove_tag">移除标签</string>
+    <string name="tap_tempo_a11y">点击测速：跟随节奏点击</string>
+    <string name="pdf_layout_portrait">纵向 1 栏</string>
+    <string name="pdf_layout_landscape">横向 2 栏</string>
+    <string name="import_dialog_title">导入 Musicon 文件</string>
+    <string name="import_dialog_message">要导入共享的 .musicon 文件吗？\n将与现有数据合并。</string>
+    <string name="import_action">导入</string>
+
+    <!-- 分享 -->
+    <string name="share">分享</string>
+    <string name="share_song">分享歌曲</string>
+    <string name="share_setlist">分享歌单</string>
+    <string name="share_failed">分享准备失败</string>
+    <string name="share_youtube_header">▶️ YouTube</string>
+    <string name="share_open_hint">接收方法：在 Musicon 应用中打开此文件，或通过 设置 → 导入数据 载入。</string>
+    <string name="share_no_app">还没有应用？请在下方获取 👇</string>
+
+    <!-- 使用指南 -->
+    <string name="user_guide">使用指南</string>
+    <string name="user_guide_desc">应用使用方法</string>
+    <string name="user_guide_intro">点按项目查看详细的使用方法。</string>
+    <string name="guide_song_title">添加歌曲</string>
+    <string name="guide_song_body">在歌曲列表右下角点按 + 按钮创建新歌曲。\n输入标题、调号、速度、拍号，并可添加结构（前奏、主歌、副歌等）和乐谱图片。\n在歌曲详情页打开“结构”右侧的排序图标即可编辑顺序。</string>
+    <string name="guide_setlist_title">创建歌单</string>
+    <string name="guide_setlist_body">在歌单列表用 + 按钮创建歌单并添加歌曲。\n每首歌的调号、速度、结构都可在歌单内单独调整，原曲保持不变，只为本次歌单修改。\n可用演出模式放大翻看乐谱。</string>
+    <string name="guide_share_title">分享歌曲或歌单</string>
+    <string name="guide_share_body">在歌曲或歌单详情页点按右上角 ⋯ 菜单 → 分享。\n卡片图片、文本和数据文件（.musicon）会一起发送。\n可通过即时通讯、邮件等任意应用发送。</string>
+    <string name="guide_import_title">导入收到的文件</string>
+    <string name="guide_import_body">点按收到的 .musicon 文件用 Musicon 打开，或在 设置 → 导入数据 中选择文件。\n即使名称重复也不会覆盖，会加上 (1)、(2) 等编号作为新条目导入。\n导入歌曲会跳转到歌曲列表，导入歌单会跳转到歌单列表。</string>
+    <string name="guide_pdf_title">导出为 PDF</string>
+    <string name="guide_pdf_body">在歌单详情点按 ⋯ 菜单 → 导出 PDF，即可生成含乐谱的 PDF。\n在 设置 → PDF 导出设置 中可调整版式（纵向/横向）和字号。</string>
+</resources>

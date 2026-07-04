@@ -36,6 +36,32 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/x-musicon" />
             </intent-filter>
+            <!-- 확장자(.musicon)로 인식해서 열기: 다운로드/파일앱/메신저에서
+                 MIME이 octet-stream 등으로 잡혀 x-musicon 필터에 안 걸리는 경우 대응 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.musicon" />
+                <data android:pathPattern=".*\\..*\\.musicon" />
+                <data android:pathPattern=".*\\..*\\..*\\.musicon" />
+            </intent-filter>
+            <!-- 파일 앱/다운로드가 .musicon을 octet-stream 또는 zip으로 인식하는 경우:
+                 '연결 앱' 목록에 콘티곰이 나타나도록 함. 잘못된 파일은 가져오기 시 검증 후 안내 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
         </activity>
 
         <provider

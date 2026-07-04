@@ -13,9 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.ui.components.FilterSheet
 import com.musicon.ui.components.SongCard
 import com.musicon.ui.components.SongCardSkeleton
@@ -54,12 +56,12 @@ fun SongListScreen(
             if (isInSelectionMode) {
                 // 선택 모드 액션바
                 TopAppBar(
-                    title = { Text("${selectedIds.size}개 선택됨") },
+                    title = { Text(stringResource(R.string.selected_count, selectedIds.size)) },
                     navigationIcon = {
                         IconButton(onClick = { selectedIds = emptySet() }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "선택 해제"
+                                contentDescription = stringResource(R.string.clear_selection)
                             )
                         }
                     },
@@ -67,7 +69,7 @@ fun SongListScreen(
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "삭제",
+                                contentDescription = stringResource(R.string.action_delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -76,19 +78,8 @@ fun SongListScreen(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 )
-            } else {
-                TopAppBar(
-                    title = { Text("곡") },
-                    actions = {
-                        IconButton(onClick = { showSearchBar = !showSearchBar }) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = "검색"
-                            )
-                        }
-                    }
-                )
             }
+            // 비선택 모드: 상단 제목 바 제거(목록을 위로 붙임). 검색은 정렬바 우측으로 이동.
         },
         floatingActionButton = {
             if (!isInSelectionMode) {
@@ -98,7 +89,7 @@ fun SongListScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "곡 추가"
+                        contentDescription = stringResource(R.string.add_song)
                     )
                 }
             }
@@ -117,7 +108,7 @@ fun SongListScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-                    placeholder = { Text("곡 검색...") },
+                    placeholder = { Text(stringResource(R.string.search_songs_hint)) },
                     singleLine = true,
                     leadingIcon = {
                         Icon(
@@ -128,16 +119,28 @@ fun SongListScreen(
                 )
             }
 
-            // 정렬/필터 바 (선택 모드에서는 숨김)
+            // 정렬/필터 바 + 검색 (선택 모드에서는 숨김)
             if (!isInSelectionMode) {
-                SongSortFilterBar(
-                    currentSort = uiState.sortOption,
-                    onSortChange = { viewModel.updateSortOption(it) },
-                    showFavoritesOnly = uiState.filterState.showFavoritesOnly,
-                    onFavoritesToggle = { viewModel.toggleShowFavoritesOnly() },
-                    activeFilterCount = uiState.filterState.activeFilterCount,
-                    onFilterClick = { showFilterSheet = true }
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SongSortFilterBar(
+                        modifier = Modifier.weight(1f),
+                        currentSort = uiState.sortOption,
+                        onSortChange = { viewModel.updateSortOption(it) },
+                        showFavoritesOnly = uiState.filterState.showFavoritesOnly,
+                        onFavoritesToggle = { viewModel.toggleShowFavoritesOnly() },
+                        activeFilterCount = uiState.filterState.activeFilterCount,
+                        onFilterClick = { showFilterSheet = true }
+                    )
+                    IconButton(onClick = { showSearchBar = !showSearchBar }) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = stringResource(R.string.action_search)
+                        )
+                    }
+                }
             }
 
             when {
@@ -170,7 +173,7 @@ fun SongListScreen(
                                 color = MaterialTheme.colorScheme.error
                             )
                             Button(onClick = { viewModel.clearError() }) {
-                                Text("다시 시도")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }
@@ -192,19 +195,19 @@ fun SongListScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = if (uiState.filterState.isActive) "필터 결과가 없습니다" else "곡이 없습니다",
+                                text = if (uiState.filterState.isActive) stringResource(R.string.no_filter_results) else stringResource(R.string.no_songs),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = if (uiState.filterState.isActive) "필터를 조정해 보세요" else "새 곡을 추가하여 시작하세요",
+                                text = if (uiState.filterState.isActive) stringResource(R.string.adjust_filter) else stringResource(R.string.add_song_to_start),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                             if (uiState.filterState.isActive) {
                                 TextButton(onClick = { viewModel.resetFilters() }) {
-                                    Text("필터 초기화")
+                                    Text(stringResource(R.string.filter_reset))
                                 }
                             }
                         }
@@ -259,8 +262,8 @@ fun SongListScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("곡 삭제") },
-            text = { Text("선택한 ${selectedIds.size}개의 곡을 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.") },
+            title = { Text(stringResource(R.string.delete_song)) },
+            text = { Text(stringResource(R.string.delete_songs_confirm, selectedIds.size)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -270,12 +273,12 @@ fun SongListScreen(
                         showDeleteDialog = false
                     }
                 ) {
-                    Text("삭제", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )

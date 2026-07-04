@@ -19,7 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.Tag
 import com.musicon.ui.theme.Spacing
 
@@ -69,7 +71,7 @@ fun TagChip(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "태그 제거",
+                        contentDescription = stringResource(R.string.remove_tag),
                         modifier = Modifier.size(14.dp),
                         tint = tagColor
                     )

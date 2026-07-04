@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 data class SectionCustomization(
     val type: SectionType,
     val buttonText: String, // 버튼에 나타나는 텍스트 (code)
-    val displayText: String, // 생성되는 텍스트 (displayName)
+    val displayText: String, // 생성되는 텍스트 (기본: 약어 code)
     val color: Color
 ) {
     companion object {
@@ -13,7 +13,7 @@ data class SectionCustomization(
             return SectionCustomization(
                 type = type,
                 buttonText = type.code,
-                displayText = type.displayName,
+                displayText = type.code,
                 color = type.color
             )
         }

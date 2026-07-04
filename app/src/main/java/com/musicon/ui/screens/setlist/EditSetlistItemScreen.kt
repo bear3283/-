@@ -9,6 +9,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.musicon.R
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -49,6 +52,7 @@ fun EditSetlistItemScreen(
 
     val detailUiState by viewModel.detailUiState.collectAsState()
     val customizations by sectionCustomizationViewModel.customizations.collectAsState()
+    val context = LocalContext.current
 
     // Load setlist
     LaunchedEffect(setlistId) {
@@ -91,13 +95,13 @@ fun EditSetlistItemScreen(
         tempoError = null
 
         if (title.isBlank()) {
-            titleError = "제목을 입력하세요"
+            titleError = context.getString(R.string.title_hint)
             return
         }
 
         val tempoInt = tempo.toIntOrNull()
         if (tempo.isNotBlank() && (tempoInt == null || tempoInt !in Song.MIN_TEMPO..Song.MAX_TEMPO)) {
-            tempoError = "템포는 ${Song.MIN_TEMPO}~${Song.MAX_TEMPO} 사이여야 합니다"
+            tempoError = context.getString(R.string.tempo_range, Song.MIN_TEMPO, Song.MAX_TEMPO)
             return
         }
 
@@ -140,12 +144,12 @@ fun EditSetlistItemScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("콘티 곡 편집") },
+                title = { Text(stringResource(R.string.edit_setlist_song)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -153,7 +157,7 @@ fun EditSetlistItemScreen(
                     IconButton(onClick = { validateAndSave() }) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "저장"
+                            contentDescription = stringResource(R.string.action_save)
                         )
                     }
                 }
@@ -169,7 +173,7 @@ fun EditSetlistItemScreen(
         ) {
             item {
                 Text(
-                    text = "이 화면에서 수정한 내용은 콘티에만 적용되며, 원곡에는 영향을 주지 않습니다.",
+                    text = stringResource(R.string.setlist_item_edit_notice),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = Spacing.sm)
@@ -184,7 +188,7 @@ fun EditSetlistItemScreen(
                         title = it
                         titleError = null
                     },
-                    label = { Text("곡 제목 *") },
+                    label = { Text(stringResource(R.string.song_title_required)) },
                     modifier = Modifier.fillMaxWidth(),
                     isError = titleError != null,
                     supportingText = titleError?.let { { Text(it) } },
@@ -241,7 +245,7 @@ fun EditSetlistItemScreen(
                 OutlinedTextField(
                     value = youtubeLink,
                     onValueChange = { youtubeLink = it },
-                    label = { Text("YouTube 링크") },
+                    label = { Text(stringResource(R.string.youtube_link)) },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("https://youtube.com/watch?v=...") },
                     singleLine = true
@@ -263,11 +267,11 @@ fun EditSetlistItemScreen(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text("메모") },
+                    label = { Text(stringResource(R.string.memo)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 120.dp),
-                    placeholder = { Text("곡에 대한 메모나 특이사항을 입력하세요") },
+                    placeholder = { Text(stringResource(R.string.memo_hint)) },
                     maxLines = 5
                 )
             }

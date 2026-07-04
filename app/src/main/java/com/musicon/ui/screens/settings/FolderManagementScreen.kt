@@ -46,8 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import com.musicon.domain.model.Folder
 import com.musicon.ui.components.ColorPicker
 import com.musicon.ui.theme.Spacing
@@ -76,12 +78,12 @@ fun FolderManagementScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("폴더 관리") },
+                title = { Text(stringResource(R.string.folder_management)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -93,7 +95,7 @@ fun FolderManagementScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "폴더 추가"
+                    contentDescription = stringResource(R.string.folder_add)
                 )
             }
         },
@@ -111,12 +113,12 @@ fun FolderManagementScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
-                        text = "폴더가 없습니다",
+                        text = stringResource(R.string.no_folders),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "+ 버튼을 눌러 새 폴더를 만들어보세요",
+                        text = stringResource(R.string.folder_empty_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -143,7 +145,7 @@ fun FolderManagementScreen(
         // Create Dialog
         if (showCreateDialog) {
             FolderEditDialog(
-                title = "새 폴더",
+                title = stringResource(R.string.new_folder),
                 initialName = "",
                 initialColor = "#D9A521",
                 onConfirm = { name, color ->
@@ -157,7 +159,7 @@ fun FolderManagementScreen(
         // Edit Dialog
         editingFolder?.let { folder ->
             FolderEditDialog(
-                title = "폴더 수정",
+                title = stringResource(R.string.edit_folder),
                 initialName = folder.name,
                 initialColor = folder.colorHex,
                 onConfirm = { name, color ->
@@ -171,8 +173,8 @@ fun FolderManagementScreen(
         folderToDelete?.let { folder ->
             AlertDialog(
                 onDismissRequest = { folderToDelete = null },
-                title = { Text("폴더 삭제") },
-                text = { Text("'${folder.name}' 폴더를 삭제하시겠습니까?") },
+                title = { Text(stringResource(R.string.delete_folder)) },
+                text = { Text(stringResource(R.string.delete_folder_confirm, folder.name)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -180,12 +182,12 @@ fun FolderManagementScreen(
                             folderToDelete = null
                         }
                     ) {
-                        Text("삭제", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { folderToDelete = null }) {
-                        Text("취소")
+                        Text(stringResource(R.string.action_cancel))
                     }
                 }
             )
@@ -237,13 +239,13 @@ private fun FolderListItem(
             IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Default.Edit,
-                    contentDescription = "편집"
+                    contentDescription = stringResource(R.string.action_edit)
                 )
             }
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "삭제",
+                    contentDescription = stringResource(R.string.action_delete),
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -272,13 +274,13 @@ private fun FolderEditDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("폴더 이름") },
+                    label = { Text(stringResource(R.string.folder_name)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
 
                 Text(
-                    text = "색상",
+                    text = stringResource(R.string.color),
                     style = MaterialTheme.typography.bodyMedium
                 )
 
@@ -293,12 +295,12 @@ private fun FolderEditDialog(
                 onClick = { onConfirm(name.trim(), colorHex) },
                 enabled = name.isNotBlank()
             ) {
-                Text("확인")
+                Text(stringResource(R.string.action_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("취소")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )

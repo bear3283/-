@@ -19,8 +19,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.musicon.R
 import com.musicon.domain.model.SectionCustomization
 import com.musicon.domain.model.SectionType
 import com.musicon.domain.model.SongSection
@@ -41,27 +43,36 @@ fun SongStructureEditor(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        // Header with Quick Add Buttons
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+        // 구조 편집 모드 토글 (기본 꺼짐 = 보기 전용, 추가는 항상 가능)
+        var isEditing by remember { mutableStateOf(false) }
+        // 커스텀/상세 섹션 추가 다이얼로그
+        var showAddDialog by remember { mutableStateOf(false) }
+
+        // Header: "구조" 라벨 + 빠른 추가 버튼 + 편집 토글 (한 행)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             Text(
-                text = "곡 구조",
-                style = MaterialTheme.typography.titleMedium
+                text = stringResource(R.string.label_structure),
+                style = MaterialTheme.typography.headlineSmall
             )
 
-            // Quick Add Section Type Buttons (horizontal scroll)
+            // 빠른 추가 버튼 — Custom 제외(커스텀은 아래 + 버튼으로), 가로 스크롤
+            val quickTypes = SectionType.values().filter { it != SectionType.CUSTOM }
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                items(SectionType.values().size) { index ->
-                    val type = SectionType.values()[index]
+                items(quickTypes.size) { index ->
+                    val type = quickTypes[index]
                     val customization = customizations.find { it.type == type }
                     val buttonText = customization?.buttonText ?: type.code
                     val sectionColor = customization?.color ?: type.color
 
                     FilterChip(
                         selected = false,
+                        modifier = Modifier.height(44.dp),
                         onClick = {
                             // 바로 섹션 추가
                             val customName = customization?.displayText
@@ -75,18 +86,62 @@ fun SongStructureEditor(
                             )
                             onSectionsChanged(sections + newSection)
                         },
-                        label = { Text(buttonText) },
+                        label = {
+                            Text(
+                                text = buttonText,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        },
                         leadingIcon = {
                             Box(
                                 modifier = Modifier
-                                    .size(8.dp)
+                                    .size(10.dp)
                                     .clip(CircleShape)
                                     .background(sectionColor)
                             )
                         }
                     )
                 }
+
+                // + 버튼: 커스텀/상세 섹션 추가 다이얼로그 열기
+                item {
+                    FilterChip(
+                        selected = false,
+                        modifier = Modifier.height(44.dp),
+                        onClick = { showAddDialog = true },
+                        label = {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = stringResource(R.string.section_add),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    )
+                }
             }
+
+            // 순서변경 토글 버튼 (가장 우측) — 하단 구조 편집(순서변경/삭제/수정) 켜고 끄기
+            IconButton(onClick = { isEditing = !isEditing }) {
+                Icon(
+                    imageVector = if (isEditing) Icons.Default.Check else Icons.Default.SwapVert,
+                    contentDescription = if (isEditing) stringResource(R.string.edit_done) else stringResource(R.string.section_reorder),
+                    tint = if (isEditing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // 섹션 추가 다이얼로그 (커스텀 포함) — + 버튼으로 열림
+        if (showAddDialog) {
+            AddSectionDialog(
+                songId = songId,
+                order = sections.size,
+                customizations = customizations,
+                onDismiss = { showAddDialog = false },
+                onConfirm = { newSection ->
+                    onSectionsChanged(sections + newSection)
+                    showAddDialog = false
+                }
+            )
         }
 
         // Sections List
@@ -99,7 +154,7 @@ fun SongStructureEditor(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "위 버튼을 눌러 섹션을 추가하세요",
+                        text = stringResource(R.string.section_add_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -123,7 +178,61 @@ fun SongStructureEditor(
             // 각 드롭 존의 위치 저장 (index -> position)
             val dropZonePositions = remember { mutableStateMapOf<Int, Pair<Offset, Offset>>() }
 
-            // FlowLayout으로 섹션 + 화살표 표시
+            if (!isEditing) {
+                // 비편집: 반복 섹션을 ×N으로 묶어 압축 표시 (읽기 전용, 작게)
+                val runs = com.musicon.util.groupConsecutiveSections(
+                    orderedSections,
+                    typeOf = { it.type },
+                    labelOf = { it.displayLabel }
+                )
+                Card {
+                    FlowLayout(
+                        modifier = Modifier.padding(Spacing.md),
+                        horizontalSpacing = Spacing.xs,
+                        verticalSpacing = Spacing.sm
+                    ) {
+                        runs.forEachIndexed { runIndex, run ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                val chipColor = customizations.find { it.type == run.type }?.color ?: run.type.color
+                                // 이 그룹(×N)의 첫 섹션 — 비편집 상태에서 탭하면 편집 다이얼로그를 연다
+                                val firstSection = orderedSections.getOrNull(runs.take(runIndex).sumOf { it.count })
+                                Box(
+                                    modifier = Modifier
+                                        .clip(MaterialTheme.shapes.small)
+                                        .background(chipColor.copy(alpha = 0.15f))
+                                        .then(
+                                            if (firstSection != null) {
+                                                Modifier.clickable { editingSection = firstSection }
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                        .padding(horizontal = Spacing.md, vertical = Spacing.sm)
+                                ) {
+                                    Text(
+                                        text = run.displayText,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = chipColor
+                                    )
+                                }
+                                if (runIndex < runs.size - 1) {
+                                    Icon(
+                                        imageVector = Icons.Default.ArrowForward,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+            // 편집: 개별 칩(반복 펼침) + × 삭제 + 길게 눌러 순서 변경
             Card {
                 FlowLayout(
                     modifier = Modifier.padding(Spacing.md),
@@ -135,6 +244,7 @@ fun SongStructureEditor(
                         DraggableSectionChip(
                             section = section,
                             isDragging = draggingSection?.id == section.id,
+                            isEditing = isEditing,
                             onClick = {
                                 editingSection = section
                             },
@@ -197,6 +307,7 @@ fun SongStructureEditor(
                     }
                 }
             }
+            }
 
             // Section Edit Dialog
             if (editingSection != null) {
@@ -224,8 +335,8 @@ fun SongStructureEditor(
             if (deletingSection != null) {
                 AlertDialog(
                     onDismissRequest = { deletingSection = null },
-                    title = { Text("섹션 삭제") },
-                    text = { Text("이 섹션을 삭제하시겠습니까?") },
+                    title = { Text(stringResource(R.string.section_delete)) },
+                    text = { Text(stringResource(R.string.section_delete_confirm)) },
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -235,12 +346,12 @@ fun SongStructureEditor(
                                 deletingSection = null
                             }
                         ) {
-                            Text("삭제", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { deletingSection = null }) {
-                            Text("취소")
+                            Text(stringResource(R.string.action_cancel))
                         }
                     }
                 )
@@ -255,6 +366,7 @@ fun SongStructureEditor(
 private fun DraggableSectionChip(
     section: SongSection,
     isDragging: Boolean,
+    isEditing: Boolean,
     onClick: () -> Unit,
     onDragStart: () -> Unit,
     onDrag: (Offset) -> Unit,
@@ -271,35 +383,43 @@ private fun DraggableSectionChip(
 
     Box(
         modifier = modifier
-            .width(55.dp)
-            .height(44.dp)
+            .width(64.dp)
+            .height(52.dp)
             .alpha(if (isDragging) 0.4f else 1f)
             .onGloballyPositioned { coordinates ->
                 chipPosition = coordinates.positionInRoot()
             }
-            .clickable { onClick() }
-            .pointerInput(section.id) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = {
-                        onDragStart()
-                    },
-                    onDrag = { change, _ ->
-                        change.consume()
-                        // 전체 화면 기준 드래그 위치 계산
-                        val currentPosition = chipPosition + Offset(
-                            change.position.x,
-                            change.position.y
-                        )
-                        onDrag(currentPosition)
-                    },
-                    onDragEnd = {
-                        onDragEnd()
-                    },
-                    onDragCancel = {
-                        onDragEnd()
-                    }
-                )
-            }
+            .then(
+                // 편집 모드일 때만 탭 수정 + 길게 눌러 순서 변경 활성화
+                if (isEditing) {
+                    Modifier
+                        .clickable { onClick() }
+                        .pointerInput(section.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    onDragStart()
+                                },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    // 전체 화면 기준 드래그 위치 계산
+                                    val currentPosition = chipPosition + Offset(
+                                        change.position.x,
+                                        change.position.y
+                                    )
+                                    onDrag(currentPosition)
+                                },
+                                onDragEnd = {
+                                    onDragEnd()
+                                },
+                                onDragCancel = {
+                                    onDragEnd()
+                                }
+                            )
+                        }
+                } else {
+                    Modifier
+                }
+            )
     ) {
         Surface(
             shape = MaterialTheme.shapes.small,
@@ -324,33 +444,35 @@ private fun DraggableSectionChip(
             ) {
                 Text(
                     text = section.displayLabel,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = sectionColor,
                     fontWeight = FontWeight.Bold
                 )
             }
         }
 
-        // 삭제 버튼 (우측 상단)
-        Surface(
-            onClick = onDelete,
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 6.dp, y = (-6).dp)
-                .size(18.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize()
+        // 삭제 버튼 (우측 상단) — 편집 모드일 때만 표시
+        if (isEditing) {
+            Surface(
+                onClick = onDelete,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 6.dp, y = (-6).dp)
+                    .size(18.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "삭제",
-                    tint = MaterialTheme.colorScheme.onError,
-                    modifier = Modifier.size(12.dp)
-                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.action_delete),
+                        tint = MaterialTheme.colorScheme.onError,
+                        modifier = Modifier.size(12.dp)
+                    )
+                }
             }
         }
     }
@@ -410,17 +532,18 @@ private fun EditSectionDialog(
 ) {
     var selectedType by remember { mutableStateOf(section.type) }
     var customLabel by remember { mutableStateOf(section.customLabel ?: "") }
+    var customName by remember { mutableStateOf(section.customName ?: "") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("섹션 편집") },
+        title = { Text(stringResource(R.string.section_edit)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 // Section Type Selection
                 Text(
-                    text = "섹션 타입",
+                    text = stringResource(R.string.section_type),
                     style = MaterialTheme.typography.labelMedium
                 )
 
@@ -438,12 +561,24 @@ private fun EditSectionDialog(
                     }
                 }
 
-                // Custom Label
+                // 커스텀 이름 (커스텀 타입일 때만)
+                if (selectedType == SectionType.CUSTOM) {
+                    OutlinedTextField(
+                        value = customName,
+                        onValueChange = { customName = it },
+                        label = { Text(stringResource(R.string.section_custom_name)) },
+                        placeholder = { Text(stringResource(R.string.section_custom_name_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                // 번호 (선택)
                 OutlinedTextField(
                     value = customLabel,
                     onValueChange = { customLabel = it },
-                    label = { Text("커스텀 라벨 (선택)") },
-                    placeholder = { Text("예: 1, 2, A, B") },
+                    label = { Text(stringResource(R.string.section_number_optional)) },
+                    placeholder = { Text(stringResource(R.string.section_number_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -464,35 +599,133 @@ private fun EditSectionDialog(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("삭제", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
 
                 // 취소 버튼
                 TextButton(onClick = onDismiss) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
 
                 // 저장 버튼
                 TextButton(
                     onClick = {
-                        // 커스터마이징된 displayText 찾기
                         val customization = customizations.find { it.type == selectedType }
-                        val customName = customization?.displayText
+                        // 커스텀 타입은 사용자가 입력한 이름, 그 외는 커스터마이징 displayText
+                        val finalCustomName = if (selectedType == SectionType.CUSTOM) {
+                            customName.ifBlank { "Custom" }
+                        } else {
+                            customization?.displayText
+                        }
 
                         val updatedSection = section.copy(
                             type = selectedType,
                             customLabel = customLabel.ifBlank { null },
-                            customName = customName
+                            customName = finalCustomName
                         )
                         onConfirm(updatedSection)
                     }
                 ) {
-                    Text("저장")
+                    Text(stringResource(R.string.action_save))
                 }
             }
         },
         dismissButton = null
+    )
+}
+
+// 섹션 추가 다이얼로그 — + 버튼으로 열림(커스텀 이름/번호 지정 가능)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun AddSectionDialog(
+    songId: UUID,
+    order: Int,
+    customizations: List<SectionCustomization>,
+    onDismiss: () -> Unit,
+    onConfirm: (SongSection) -> Unit
+) {
+    var selectedType by remember { mutableStateOf(SectionType.CUSTOM) }
+    var customLabel by remember { mutableStateOf("") }
+    var customName by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.section_add)) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                Text(
+                    text = stringResource(R.string.section_type),
+                    style = MaterialTheme.typography.labelMedium
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                ) {
+                    SectionType.values().forEach { type ->
+                        val customization = customizations.find { it.type == type }
+                        FilterChip(
+                            selected = selectedType == type,
+                            onClick = { selectedType = type },
+                            label = { Text(customization?.buttonText ?: type.code) }
+                        )
+                    }
+                }
+
+                // 커스텀 이름 (커스텀 타입일 때만)
+                if (selectedType == SectionType.CUSTOM) {
+                    OutlinedTextField(
+                        value = customName,
+                        onValueChange = { customName = it },
+                        label = { Text(stringResource(R.string.section_custom_name)) },
+                        placeholder = { Text(stringResource(R.string.section_custom_name_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                // 번호 (선택)
+                OutlinedTextField(
+                    value = customLabel,
+                    onValueChange = { customLabel = it },
+                    label = { Text(stringResource(R.string.section_number_optional)) },
+                    placeholder = { Text(stringResource(R.string.section_number_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val customization = customizations.find { it.type == selectedType }
+                    val finalCustomName = if (selectedType == SectionType.CUSTOM) {
+                        customName.ifBlank { "Custom" }
+                    } else {
+                        customization?.displayText
+                    }
+                    onConfirm(
+                        SongSection(
+                            id = UUID.randomUUID(),
+                            songId = songId,
+                            type = selectedType,
+                            order = order,
+                            customLabel = customLabel.ifBlank { null },
+                            customName = finalCustomName
+                        )
+                    )
+                }
+            ) {
+                Text(stringResource(R.string.action_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
     )
 }

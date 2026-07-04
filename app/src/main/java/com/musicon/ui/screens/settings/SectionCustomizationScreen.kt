@@ -19,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.musicon.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.musicon.data.repository.SectionCustomizationRepository
@@ -83,12 +85,12 @@ fun SectionCustomizationScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("섹션 관리") },
+                title = { Text(stringResource(R.string.section_management)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로 가기"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -96,7 +98,7 @@ fun SectionCustomizationScreen(
                     IconButton(onClick = { showResetDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.RestartAlt,
-                            contentDescription = "초기화"
+                            contentDescription = stringResource(R.string.action_reset)
                         )
                     }
                 }
@@ -139,8 +141,8 @@ fun SectionCustomizationScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text("초기화") },
-            text = { Text("모든 섹션 설정을 초기 상태로 되돌리시겠습니까?") },
+            title = { Text(stringResource(R.string.action_reset)) },
+            text = { Text(stringResource(R.string.reset_sections_confirm)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -148,12 +150,12 @@ fun SectionCustomizationScreen(
                         showResetDialog = false
                     }
                 ) {
-                    Text("초기화")
+                    Text(stringResource(R.string.action_reset))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -175,7 +177,7 @@ private fun PreviewSection(customizations: List<SectionCustomization>) {
             verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             Text(
-                text = "미리보기",
+                text = stringResource(R.string.preview),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -248,7 +250,7 @@ private fun SectionCustomizationItem(
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "버튼: ${customization.buttonText} | 표시: ${customization.displayText}",
+                    text = stringResource(R.string.section_button_display, customization.buttonText, customization.displayText),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -256,7 +258,7 @@ private fun SectionCustomizationItem(
 
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = "수정",
+                contentDescription = stringResource(R.string.action_edit),
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -284,7 +286,7 @@ private fun EditSectionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${customization.type.displayName} 수정") },
+        title = { Text(stringResource(R.string.edit_named, customization.type.displayName)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
@@ -293,7 +295,7 @@ private fun EditSectionDialog(
                 OutlinedTextField(
                     value = buttonText,
                     onValueChange = { buttonText = it },
-                    label = { Text("버튼 텍스트") },
+                    label = { Text(stringResource(R.string.button_text)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -302,7 +304,7 @@ private fun EditSectionDialog(
                 OutlinedTextField(
                     value = displayText,
                     onValueChange = { displayText = it },
-                    label = { Text("표시 텍스트") },
+                    label = { Text(stringResource(R.string.display_text)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -315,7 +317,7 @@ private fun EditSectionDialog(
 
                 // Preview
                 Text(
-                    text = "미리보기",
+                    text = stringResource(R.string.preview),
                     style = MaterialTheme.typography.labelMedium
                 )
 
@@ -343,14 +345,14 @@ private fun EditSectionDialog(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("초기화")
+                    Text(stringResource(R.string.action_reset))
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
 
                 // 취소 버튼
                 TextButton(onClick = onDismiss) {
-                    Text("취소")
+                    Text(stringResource(R.string.action_cancel))
                 }
 
                 // 확인 버튼
@@ -365,7 +367,7 @@ private fun EditSectionDialog(
                         )
                     }
                 ) {
-                    Text("확인")
+                    Text(stringResource(R.string.action_confirm))
                 }
             }
         },
@@ -401,14 +403,14 @@ private fun ColorPickerRow(
             )
 
             Text(
-                text = "색상 선택",
+                text = stringResource(R.string.color_select),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f)
             )
 
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = "색상 변경",
+                contentDescription = stringResource(R.string.color_change),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -456,7 +458,7 @@ private fun ColorPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("색상 선택") },
+        title = { Text(stringResource(R.string.color_select)) },
         text = {
             FlowLayout(
                 modifier = Modifier.fillMaxWidth(),
@@ -475,7 +477,7 @@ private fun ColorPickerDialog(
                         if (color.toArgb() == selectedColor.toArgb()) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "선택됨",
+                                contentDescription = stringResource(R.string.selected),
                                 tint = Color.White,
                                 modifier = Modifier.size(28.dp)
                             )
@@ -486,7 +488,7 @@ private fun ColorPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("닫기")
+                Text(stringResource(R.string.action_close))
             }
         }
     )
