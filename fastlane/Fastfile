@@ -1,0 +1,33 @@
+default_platform(:android)
+
+# 기존에 빌드된 릴리스 번들 경로
+AAB_PATH = "app/build/outputs/bundle/release/app-release.aab"
+
+platform :android do
+  desc "서비스 계정 자격증명·업로드 검증만 수행 (실제 게시 안 함)"
+  lane :validate do
+    upload_to_play_store(
+      track: "production",
+      aab: AAB_PATH,
+      validate_only: true,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "프로덕션 트랙에 기존 AAB 배포"
+  lane :deploy do
+    upload_to_play_store(
+      track: "production",
+      aab: AAB_PATH,
+      release_status: "completed",   # 단계적 출시하려면 "inProgress" + rollout: 0.1
+      skip_upload_apk: true,
+      skip_upload_metadata: true,    # 스토어 등록정보(제목/설명)는 건드리지 않음
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+      # 변경사항 노트(changelogs)는 fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt 에서 자동 업로드
+    )
+  end
+end

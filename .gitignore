@@ -55,6 +55,10 @@ captures/
 *.keystore
 keystore.properties
 
+# Google Play Developer API 서비스 계정 (절대 커밋 금지)
+play-service-account.json
+fastlane/play-service-account.json
+
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
 .cxx/

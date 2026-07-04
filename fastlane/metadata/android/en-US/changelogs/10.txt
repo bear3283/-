@@ -1,0 +1,6 @@
+• Localized in 5 languages (Korean, English, Japanese, Simplified Chinese, Spanish)
+• Share songs & setlists (card image + .musicon file, no server needed)
+• Import received .musicon files
+• Added user guide (Settings → Support)
+• Fixed missing sheet music on song share; auto-numbering on name conflicts
+• Refined song & setlist detail screens

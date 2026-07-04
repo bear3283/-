@@ -1,0 +1,2 @@
+json_key_file("play-service-account.json") # Play Developer API 서비스 계정 키 (git 미추적)
+package_name("com.contigom")
