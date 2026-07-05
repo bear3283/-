@@ -320,4 +320,7 @@
     <string name="guide_import_body">受け取った .musicon ファイルをタップして Musicon で開くか、設定 → データのインポート からファイルを選びます。\n同じ名前があっても上書きされず、(1)(2) のように番号を付けて新規に追加されます。\n曲を取り込むと曲リスト、セットリストを取り込むとセットリストへ移動します。</string>
     <string name="guide_pdf_title">PDF に書き出す</string>
     <string name="guide_pdf_body">セットリストの詳細で ⋯ メニュー → PDF 書き出し をタップすると、楽譜入りの PDF が作成されます。\n設定 → PDF 書き出し設定 でレイアウト（縦／横）と文字サイズを調整できます。</string>
+    <!-- タブレット2ペイン詳細のプレースホルダー -->
+    <string name="select_a_song">曲を選択してください</string>
+    <string name="select_a_setlist">セットリストを選択してください</string>
 </resources>

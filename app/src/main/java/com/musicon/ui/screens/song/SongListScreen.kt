@@ -30,6 +30,7 @@ import java.util.UUID
 fun SongListScreen(
     onSongClick: (UUID) -> Unit,
     onAddSongClick: () -> Unit,
+    highlightedSongId: UUID? = null,
     viewModel: SongViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.listUiState.collectAsState()
@@ -234,6 +235,7 @@ fun SongListScreen(
                                 song = song,
                                 isSelected = isSelected,
                                 isInSelectionMode = isInSelectionMode,
+                                isHighlighted = song.id == highlightedSongId,
                                 onClick = {
                                     if (isInSelectionMode) {
                                         // 선택 모드: 탭으로 선택/해제

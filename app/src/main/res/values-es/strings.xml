@@ -320,4 +320,7 @@
     <string name="guide_import_body">Toca el archivo .musicon recibido para abrirlo en Musicon, o elige el archivo en Ajustes → Importar datos.\nAunque el nombre ya exista, no se sobrescribe: se añade un número como (1) o (2) y se importa como nuevo.\nAl importar una canción se abre la lista de canciones; al importar un setlist, la lista de setlists.</string>
     <string name="guide_pdf_title">Exportar a PDF</string>
     <string name="guide_pdf_body">En el detalle del setlist, toca el menú ⋯ → Exportar PDF para crear un PDF con las partituras.\nEn Ajustes → Configuración de exportación PDF puedes ajustar el diseño (vertical/horizontal) y el tamaño del texto.</string>
+    <!-- Marcadores de posición del panel de detalle en tablets -->
+    <string name="select_a_song">Selecciona una canción</string>
+    <string name="select_a_setlist">Selecciona un setlist</string>
 </resources>

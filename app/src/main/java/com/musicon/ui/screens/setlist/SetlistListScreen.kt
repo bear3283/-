@@ -30,6 +30,7 @@ import java.util.UUID
 fun SetlistListScreen(
     onSetlistClick: (UUID) -> Unit,
     onAddSetlistClick: () -> Unit,
+    highlightedSetlistId: UUID? = null,
     viewModel: SetlistViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.listUiState.collectAsState()
@@ -234,6 +235,7 @@ fun SetlistListScreen(
                                 setlist = setlist,
                                 isSelected = isSelected,
                                 isInSelectionMode = isInSelectionMode,
+                                isHighlighted = setlist.id == highlightedSetlistId,
                                 onClick = {
                                     if (isInSelectionMode) {
                                         selectedIds = if (isSelected) {

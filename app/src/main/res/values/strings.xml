@@ -323,4 +323,7 @@
     <string name="guide_import_body">받은 .musicon 파일을 탭해서 콘티곰으로 열거나, 설정 → 데이터 가져오기에서 파일을 선택하세요.\n같은 이름이 있어도 덮어쓰지 않고 (1), (2) 처럼 번호를 붙여 새로 추가됩니다.\n곡을 가져오면 곡 목록으로, 콘티를 가져오면 콘티 목록으로 이동합니다.</string>
     <string name="guide_pdf_title">PDF로 내보내기</string>
     <string name="guide_pdf_body">콘티 상세에서 ⋯ 메뉴 → PDF 내보내기를 누르면 악보가 포함된 PDF가 만들어집니다.\n설정 → PDF 내보내기 설정에서 레이아웃(세로/가로)과 글자 크기를 조절할 수 있어요.</string>
+    <!-- 태블릿 2-pane 상세 안내 -->
+    <string name="select_a_song">곡을 선택하세요</string>
+    <string name="select_a_setlist">콘티를 선택하세요</string>
 </resources>

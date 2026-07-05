@@ -320,4 +320,7 @@
     <string name="guide_import_body">点按收到的 .musicon 文件用 Musicon 打开，或在 设置 → 导入数据 中选择文件。\n即使名称重复也不会覆盖，会加上 (1)、(2) 等编号作为新条目导入。\n导入歌曲会跳转到歌曲列表，导入歌单会跳转到歌单列表。</string>
     <string name="guide_pdf_title">导出为 PDF</string>
     <string name="guide_pdf_body">在歌单详情点按 ⋯ 菜单 → 导出 PDF，即可生成含乐谱的 PDF。\n在 设置 → PDF 导出设置 中可调整版式（纵向/横向）和字号。</string>
+    <!-- 平板双栏详情占位提示 -->
+    <string name="select_a_song">请选择歌曲</string>
+    <string name="select_a_setlist">请选择歌单</string>
 </resources>

@@ -320,4 +320,7 @@
     <string name="guide_import_body">Tap the received .musicon file to open it in Musicon, or choose the file from Settings → Import Data.\nEven if a name already exists, it is not overwritten — a number like (1) or (2) is added and it is imported as new.\nImporting a song opens the song list; importing a setlist opens the setlist list.</string>
     <string name="guide_pdf_title">Exporting to PDF</string>
     <string name="guide_pdf_body">On the setlist detail, tap the ⋯ menu → Export PDF to create a PDF that includes the sheet music.\nIn Settings → PDF Export Settings you can adjust the layout (portrait/landscape) and text size.</string>
+    <!-- Tablet two-pane detail placeholders -->
+    <string name="select_a_song">Select a song</string>
+    <string name="select_a_setlist">Select a setlist</string>
 </resources>
