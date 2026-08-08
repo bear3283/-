@@ -10,7 +10,6 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
 import com.musicon.domain.model.SectionCustomization
-import com.musicon.domain.model.SectionType
 import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.Song
 import com.musicon.ui.theme.BadgeKeyColor
@@ -69,7 +68,6 @@ object ShareImageGenerator {
         songs: Map<UUID, Song>,
         customizations: List<SectionCustomization>
     ): File {
-        val map = customizations.associateBy { it.type }
         val blocks = setlist.items.sortedBy { it.order }.mapIndexed { idx, item ->
             Block(
                 number = idx + 1,
@@ -77,7 +75,10 @@ object ShareImageGenerator {
                 key = item.key,
                 tempo = item.tempo?.toString(),
                 timeSignature = item.timeSignature,
-                badges = buildBadges(item.sections.sortedBy { it.order }.map { it.type to (map[it.type]?.displayText ?: it.displayLabel) }, map),
+                badges = buildBadges(
+                    item.sections.sortedBy { it.order }
+                        .map { it.labelWith(customizations) to it.colorWith(customizations).toArgb() }
+                ),
                 images = songImages[item.originalSongId] ?: emptyList(),
                 notes = item.notes ?: songs[item.originalSongId]?.notes
             )
@@ -93,14 +94,16 @@ object ShareImageGenerator {
         song: Song,
         customizations: List<SectionCustomization>
     ): File {
-        val map = customizations.associateBy { it.type }
         val block = Block(
             number = null,
             title = song.title,
             key = song.key,
             tempo = song.tempo?.toString(),
             timeSignature = song.timeSignature,
-            badges = buildBadges(song.sections.sortedBy { it.order }.map { it.type to (map[it.type]?.displayText ?: it.displayLabel) }, map),
+            badges = buildBadges(
+                song.sections.sortedBy { it.order }
+                    .map { it.labelWith(customizations) to it.colorWith(customizations).toArgb() }
+            ),
             images = song.sheetMusicImages,
             notes = song.notes
         )
@@ -309,13 +312,12 @@ object ShareImageGenerator {
 
     // ── Helpers ──────────────────────────────────────────────────
 
+    /** @param labelAndColors 표시 라벨(번호 포함)과 ARGB 색상 쌍 */
     private fun buildBadges(
-        typeAndLabels: List<Pair<SectionType, String>>,
-        map: Map<SectionType, SectionCustomization>
+        labelAndColors: List<Pair<String, Int>>
     ): List<StructureBadge> {
         val out = mutableListOf<StructureBadge>()
-        for ((type, label) in typeAndLabels) {
-            val color = (map[type]?.color ?: type.color).toArgb()
+        for ((label, color) in labelAndColors) {
             val last = out.lastOrNull()
             if (last != null && last.label == label) {
                 out[out.size - 1] = last.copy(count = last.count + 1)

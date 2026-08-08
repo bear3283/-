@@ -83,6 +83,31 @@ object ImageUtils {
     }
 
     /**
+     * 표시할 크기에 맞춰 축소 디코딩한다.
+     *
+     * 악보 원본은 최대 2048px인데 화면에 맞춰 줄여 그릴 뿐이므로,
+     * 원본 해상도로 디코딩하면 메모리만 몇 배로 쓰고 넘김이 끊긴다.
+     * [reqWidth]/[reqHeight]가 0 이하면 원본 그대로 디코딩한다.
+     */
+    fun decodeSampled(byteArray: ByteArray, reqWidth: Int, reqHeight: Int): Bitmap? {
+        return try {
+            if (reqWidth <= 0 || reqHeight <= 0) {
+                return byteArrayToBitmap(byteArray)
+            }
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size, bounds)
+
+            val options = BitmapFactory.Options().apply {
+                inSampleSize = calculateInSampleSize(bounds, reqWidth, reqHeight)
+            }
+            BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size, options)
+        } catch (e: Throwable) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /**
      * Bitmap을 압축하여 ByteArray로 변환
      * 최대 크기를 초과하면 품질을 낮춰 재압축
      */

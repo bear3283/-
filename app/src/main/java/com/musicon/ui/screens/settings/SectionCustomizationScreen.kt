@@ -8,8 +8,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.*
@@ -55,13 +57,25 @@ class SectionCustomizationViewModel @Inject constructor(
     fun updateCustomization(customization: SectionCustomization) {
         viewModelScope.launch {
             val current = customizations.value.toMutableList()
-            val index = current.indexOfFirst { it.type == customization.type }
+            val index = current.indexOfFirst { it.key == customization.key }
             if (index != -1) {
                 current[index] = customization
             } else {
                 current.add(customization)
             }
             repository.saveCustomizations(current)
+        }
+    }
+
+    fun addUserSection(buttonText: String, displayText: String, color: Color) {
+        viewModelScope.launch {
+            repository.addUserSection(buttonText, displayText, color)
+        }
+    }
+
+    fun deleteUserSection(customization: SectionCustomization) {
+        viewModelScope.launch {
+            repository.deleteUserSection(customization)
         }
     }
 
@@ -80,6 +94,8 @@ fun SectionCustomizationScreen(
 ) {
     val customizations by viewModel.customizations.collectAsState()
     var editingCustomization by remember { mutableStateOf<SectionCustomization?>(null) }
+    var deletingCustomization by remember { mutableStateOf<SectionCustomization?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -103,6 +119,13 @@ fun SectionCustomizationScreen(
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { showAddDialog = true },
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.section_add)) }
+            )
         }
     ) { paddingValues ->
         LazyColumn(
@@ -115,11 +138,16 @@ fun SectionCustomizationScreen(
             // Customization List
             items(
                 items = customizations,
-                key = { it.type }
+                key = { it.key }
             ) { customization ->
                 SectionCustomizationItem(
                     customization = customization,
-                    onEditClick = { editingCustomization = customization }
+                    onEditClick = { editingCustomization = customization },
+                    onDeleteClick = if (customization.isUserAdded) {
+                        { deletingCustomization = customization }
+                    } else {
+                        null
+                    }
                 )
             }
         }
@@ -133,6 +161,41 @@ fun SectionCustomizationScreen(
             onConfirm = { updated ->
                 viewModel.updateCustomization(updated)
                 editingCustomization = null
+            }
+        )
+    }
+
+    // Add Dialog — 섹션 관리에서 새 섹션 추가
+    if (showAddDialog) {
+        AddSectionCustomizationDialog(
+            onDismiss = { showAddDialog = false },
+            onConfirm = { buttonText, displayText, color ->
+                viewModel.addUserSection(buttonText, displayText, color)
+                showAddDialog = false
+            }
+        )
+    }
+
+    // Delete Confirmation Dialog — 사용자 추가 섹션만
+    deletingCustomization?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deletingCustomization = null },
+            title = { Text(stringResource(R.string.section_delete)) },
+            text = { Text(stringResource(R.string.section_user_delete_confirm, target.displayText)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteUserSection(target)
+                        deletingCustomization = null
+                    }
+                ) {
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingCustomization = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
@@ -220,7 +283,8 @@ private fun CustomSectionChip(
 @Composable
 private fun SectionCustomizationItem(
     customization: SectionCustomization,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onDeleteClick: (() -> Unit)? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth()
@@ -246,7 +310,11 @@ private fun SectionCustomizationItem(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = customization.type.displayName,
+                    text = if (customization.isUserAdded) {
+                        customization.customName ?: customization.displayText
+                    } else {
+                        customization.type.displayName
+                    },
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
@@ -261,8 +329,95 @@ private fun SectionCustomizationItem(
                 contentDescription = stringResource(R.string.action_edit),
                 tint = MaterialTheme.colorScheme.primary
             )
+
+            if (onDeleteClick != null) {
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.action_delete),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
         }
     }
+}
+
+/**
+ * 섹션 관리에서 새 섹션을 추가하는 다이얼로그.
+ * 여기서 만든 섹션은 곡 구조 편집의 빠른 추가 버튼과 섹션 편집 목록에 함께 나타난다.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AddSectionCustomizationDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (buttonText: String, displayText: String, color: Color) -> Unit
+) {
+    var displayText by remember { mutableStateOf("") }
+    var buttonText by remember { mutableStateOf("") }
+    var selectedColor by remember { mutableStateOf(SectionType.CUSTOM.color) }
+
+    // 버튼 텍스트를 비워두면 표시 텍스트를 그대로 쓴다.
+    val effectiveButtonText = buttonText.ifBlank { displayText }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.section_add)) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                OutlinedTextField(
+                    value = displayText,
+                    onValueChange = { displayText = it },
+                    label = { Text(stringResource(R.string.display_text)) },
+                    placeholder = { Text(stringResource(R.string.section_custom_name_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = buttonText,
+                    onValueChange = { buttonText = it },
+                    label = { Text(stringResource(R.string.button_text)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                ColorPickerRow(
+                    selectedColor = selectedColor,
+                    onColorSelected = { selectedColor = it }
+                )
+
+                Text(
+                    text = stringResource(R.string.preview),
+                    style = MaterialTheme.typography.labelMedium
+                )
+
+                CustomSectionChip(
+                    customization = SectionCustomization(
+                        type = SectionType.CUSTOM,
+                        buttonText = effectiveButtonText,
+                        displayText = displayText.ifBlank { stringResource(R.string.section_custom_name) },
+                        color = selectedColor
+                    )
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = displayText.isNotBlank(),
+                onClick = { onConfirm(effectiveButtonText, displayText.trim(), selectedColor) }
+            ) {
+                Text(stringResource(R.string.action_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -286,7 +441,18 @@ private fun EditSectionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.edit_named, customization.type.displayName)) },
+        title = {
+            Text(
+                stringResource(
+                    R.string.edit_named,
+                    if (customization.isUserAdded) {
+                        customization.customName ?: customization.displayText
+                    } else {
+                        customization.type.displayName
+                    }
+                )
+            )
+        },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)

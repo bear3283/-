@@ -120,6 +120,8 @@
     <string name="section_number_hint">e.g. 1, 2, A, B, x2…</string>
     <string name="section_custom_name">Custom name</string>
     <string name="section_custom_name_hint">e.g. Drop, Tag, Vamp…</string>
+    <string name="section_custom_direct">Type name</string>
+    <string name="section_user_delete_confirm">Remove ‘%1$s’ from the section list? Sections already added to songs stay as they are.</string>
     <string name="section_add_hint">Tap a button above to add a section</string>
 
     <!-- Color / common -->
@@ -254,6 +256,7 @@
     <string name="template_section_count">%1$d sections</string>
     <string name="move_up_item">Move up</string>
     <string name="move_down_item">Move down</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
 
     <!-- Chord preview -->
     <string name="chord_root">Root</string>
@@ -280,6 +283,10 @@
     <string name="select_from_files_desc">Pick an image from all files</string>
     <string name="no_sheet_music">No sheet music</string>
     <string name="sheet_pager">Sheet %1$d / %2$d</string>
+    <string name="sheet_band">Section %1$d / %2$d</string>
+    <string name="sheet_pager_band">Sheet %1$d / %2$d · Section %3$d / %4$d</string>
+    <string name="sheet_view_wide">Wide view</string>
+    <string name="sheet_view_page">Full page view</string>
 
     <!-- Tag selection -->
     <string name="select_tag">Select tags</string>

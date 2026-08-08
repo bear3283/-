@@ -11,6 +11,16 @@ interface SongDao {
     @Query("SELECT * FROM songs ORDER BY updatedAt DESC")
     fun getAllSongs(): Flow<List<SongEntity>>
 
+    @Query("SELECT * FROM songs ORDER BY updatedAt DESC")
+    suspend fun getAllSongsOnce(): List<SongEntity>
+
+    /**
+     * 모든 곡의 섹션을 한 번에 읽는다.
+     * 곡마다 따로 조회하면 목록 한 번 그릴 때 곡 수만큼 쿼리가 나간다.
+     */
+    @Query("SELECT * FROM song_sections ORDER BY songId, `order`")
+    fun observeAllSections(): Flow<List<SongSectionEntity>>
+
     @Query("SELECT * FROM songs WHERE id = :id")
     suspend fun getSongById(id: String): SongEntity?
 

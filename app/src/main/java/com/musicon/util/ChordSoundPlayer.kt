@@ -30,7 +30,12 @@ object ChordSoundPlayer {
                 setDataSource(context, Uri.fromFile(tempFile))
                 prepare()
                 start()
-                setOnCompletionListener { release() }
+                // 재생이 끝나면 해제하고 참조도 비운다.
+                // 참조를 남겨두면 다음 stop()이 이미 해제된 플레이어를 건드린다.
+                setOnCompletionListener { player ->
+                    player.release()
+                    if (mediaPlayer === player) mediaPlayer = null
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -78,9 +79,10 @@ class SetlistRepositoryTest {
             customName = null
         )
 
+        // 목록은 콘티/항목/구조를 각각 한 번씩만 읽는다
         every { setlistDao.getAllSetlists() } returns flowOf(listOf(setlistEntity))
-        coEvery { setlistDao.getItemsBySetlistId(setlistId) } returns listOf(itemEntity)
-        coEvery { setlistDao.getSectionsByItemId(itemId) } returns listOf(sectionEntity)
+        every { setlistDao.observeAllItems() } returns flowOf(listOf(itemEntity))
+        every { setlistDao.observeAllItemSections() } returns flowOf(listOf(sectionEntity))
 
         // When: Get all setlists
         val result = repository.getAllSetlists().first()
@@ -98,6 +100,8 @@ class SetlistRepositoryTest {
     fun `getAllSetlists returns empty list when no setlists exist`() = runTest {
         // Given: Empty database
         every { setlistDao.getAllSetlists() } returns flowOf(emptyList())
+        every { setlistDao.observeAllItems() } returns flowOf(emptyList())
+        every { setlistDao.observeAllItemSections() } returns flowOf(emptyList())
 
         // When: Get all setlists
         val result = repository.getAllSetlists().first()
@@ -257,6 +261,39 @@ class SetlistRepositoryTest {
         coVerify {
             setlistDao.deleteSetlistWithRelations(
                 match { it.title == "Test Setlist" }
+            )
+        }
+    }
+
+    @Test
+    fun `duplicateSetlist rewires sections to the new items`() = runTest {
+        // Given: 구조가 달린 콘티
+        val original = createTestSetlist()
+        coEvery { setlistDao.insertSetlistWithRelations(any(), any(), any()) } returns Unit
+
+        // When: 복제
+        val copy = repository.duplicateSetlist(original)
+
+        // Then: 콘티·항목·구조 ID가 모두 새로 발급된다
+        val originalItem = original.items.first()
+        val copiedItem = copy.items.first()
+        assertNotEquals(original.id, copy.id)
+        assertNotEquals(originalItem.id, copiedItem.id)
+        assertNotEquals(originalItem.sections.first().id, copiedItem.sections.first().id)
+
+        // 그리고 구조가 새 항목에 붙어야 한다.
+        // 예전 항목 ID를 그대로 두면 복제본은 구조가 비고 원본에 구조가 중복으로 쌓였다.
+        assertEquals(copiedItem.id, copiedItem.sections.first().setlistItemId)
+        assertEquals(copy.id, copiedItem.setlistId)
+
+        // 저장되는 엔티티도 새 항목 ID를 가리켜야 한다
+        coVerify {
+            setlistDao.insertSetlistWithRelations(
+                any(),
+                any(),
+                match { sections ->
+                    sections.values.flatten().all { it.setlistItemId == copiedItem.id.toString() }
+                }
             )
         }
     }

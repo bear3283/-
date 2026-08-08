@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.toArgb
 import com.musicon.domain.model.PdfLayout
 import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.SectionCustomization
-import com.musicon.domain.model.SectionType
 import com.musicon.domain.model.Song
 import java.io.File
 import java.io.FileOutputStream
@@ -76,8 +75,7 @@ object PdfDocumentGenerator {
         val file = File(context.cacheDir, fileName)
 
         val pdfDocument = PdfDocument()
-        val customizationMap = customizations.associateBy { it.type }
-        val slots = createSlots(setlist, songImages, songs, customizationMap)
+        val slots = createSlots(setlist, songImages, songs, customizations)
 
         when (layout) {
             PdfLayout.LANDSCAPE_2_COLUMN -> renderLandscape2Column(pdfDocument, setlist, slots)
@@ -98,7 +96,7 @@ object PdfDocumentGenerator {
         setlist: Setlist,
         songImages: Map<String, List<ByteArray>>,
         songs: Map<String, Song>,
-        customizationMap: Map<SectionType, SectionCustomization>
+        customizations: List<SectionCustomization>
     ): List<Slot> {
         val slots = mutableListOf<Slot>()
 
@@ -106,7 +104,7 @@ object PdfDocumentGenerator {
             val images = songImages[item.originalSongId.toString()] ?: emptyList()
 
             // 순서 뱃지: 연속 동일 섹션(표시 라벨 기준)을 ×N으로 묶음
-            val badges = buildStructureBadges(item.sections.sortedBy { it.order }, customizationMap)
+            val badges = buildStructureBadges(item.sections.sortedBy { it.order }, customizations)
 
             val effectiveNotes = item.notes ?: songs[item.originalSongId.toString()]?.notes
 
@@ -132,12 +130,13 @@ object PdfDocumentGenerator {
 
     private fun buildStructureBadges(
         sections: List<com.musicon.domain.model.SetlistItemSection>,
-        customizationMap: Map<SectionType, SectionCustomization>
+        customizations: List<SectionCustomization>
     ): List<StructureBadge> {
         val badges = mutableListOf<StructureBadge>()
         for (section in sections) {
-            val label = customizationMap[section.type]?.displayText ?: section.displayLabel
-            val color = (customizationMap[section.type]?.color ?: section.type.color).toArgb()
+            // 표시 텍스트 + 번호(customLabel)를 함께 표시 — 화면/공유 이미지와 동일
+            val label = section.labelWith(customizations)
+            val color = section.colorWith(customizations).toArgb()
             val last = badges.lastOrNull()
             if (last != null && last.label == label) {
                 badges[badges.size - 1] = last.copy(count = last.count + 1)

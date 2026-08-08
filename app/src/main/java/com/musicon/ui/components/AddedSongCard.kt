@@ -8,12 +8,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.musicon.domain.model.SetlistItem
+import com.musicon.util.colorWith
+import com.musicon.util.labelWith
 import com.musicon.ui.theme.Spacing
 
 @Composable
 fun AddedSongCard(
     item: SetlistItem,
     index: Int,
+    customizations: List<com.musicon.domain.model.SectionCustomization> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -67,6 +70,9 @@ fun AddedSongCard(
 
                 // Sections preview
                 if (item.sections.isNotEmpty()) {
+                    val effectiveCustomizations = customizations.ifEmpty {
+                        com.musicon.domain.model.SectionCustomization.getDefaults()
+                    }
                     FlowLayout(
                         horizontalSpacing = 4.dp,
                         verticalSpacing = 4.dp
@@ -74,7 +80,8 @@ fun AddedSongCard(
                         item.sections.sortedBy { it.order }.take(5).forEach { section ->
                             SectionChip(
                                 sectionType = section.type,
-                                label = section.displayLabel,
+                                label = section.labelWith(effectiveCustomizations),
+                                color = section.colorWith(effectiveCustomizations),
                                 modifier = Modifier.height(24.dp)
                             )
                         }

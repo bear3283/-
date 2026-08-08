@@ -11,6 +11,16 @@ interface SetlistDao {
     @Query("SELECT * FROM setlists ORDER BY updatedAt DESC")
     fun getAllSetlists(): Flow<List<SetlistEntity>>
 
+    /**
+     * 모든 콘티의 곡 항목/구조를 한 번에 읽는다.
+     * 콘티마다 따로 조회하면 목록 한 번에 (콘티 수 × 곡 수)만큼 쿼리가 나간다.
+     */
+    @Query("SELECT * FROM setlist_items ORDER BY setlistId, `order`")
+    fun observeAllItems(): Flow<List<SetlistItemEntity>>
+
+    @Query("SELECT * FROM setlist_item_sections ORDER BY setlistItemId, `order`")
+    fun observeAllItemSections(): Flow<List<SetlistItemSectionEntity>>
+
     @Query("SELECT * FROM setlists WHERE id = :id")
     suspend fun getSetlistById(id: String): SetlistEntity?
 

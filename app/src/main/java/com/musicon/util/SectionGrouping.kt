@@ -1,5 +1,6 @@
 package com.musicon.util
 
+import androidx.compose.ui.graphics.Color
 import com.musicon.domain.model.SectionType
 
 /**
@@ -9,8 +10,12 @@ import com.musicon.domain.model.SectionType
 data class SectionRun(
     val type: SectionType,
     val label: String,
-    val count: Int
+    val count: Int,
+    /** 사용자 추가 섹션 색상까지 반영된 실제 표시 색상. null이면 타입 기본색. */
+    val color: Color? = null
 ) {
+    val displayColor: Color get() = color ?: type.color
+
     /** 표시 라벨: 2회 이상이면 "라벨 ×N", 아니면 라벨 그대로. */
     val displayText: String get() = if (count > 1) "$label ×$count" else label
 }
@@ -23,7 +28,8 @@ data class SectionRun(
 fun <T> groupConsecutiveSections(
     sections: List<T>,
     typeOf: (T) -> SectionType,
-    labelOf: (T) -> String
+    labelOf: (T) -> String,
+    colorOf: ((T) -> Color)? = null
 ): List<SectionRun> {
     val runs = mutableListOf<SectionRun>()
     for (section in sections) {
@@ -32,7 +38,7 @@ fun <T> groupConsecutiveSections(
         if (last != null && last.label == label) {
             runs[runs.size - 1] = last.copy(count = last.count + 1)
         } else {
-            runs.add(SectionRun(typeOf(section), label, 1))
+            runs.add(SectionRun(typeOf(section), label, 1, colorOf?.invoke(section)))
         }
     }
     return runs

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -27,6 +28,10 @@ import com.musicon.domain.model.SectionCustomization
 import com.musicon.domain.model.SectionType
 import com.musicon.domain.model.SongSection
 import com.musicon.ui.theme.Spacing
+import com.musicon.util.colorWith
+import com.musicon.util.labelWith
+import com.musicon.util.resolveFor
+import com.musicon.util.userAdded
 import java.util.UUID
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -58,31 +63,30 @@ fun SongStructureEditor(
                 style = MaterialTheme.typography.headlineSmall
             )
 
-            // 빠른 추가 버튼 — Custom 제외(커스텀은 아래 + 버튼으로), 가로 스크롤
-            val quickTypes = SectionType.values().filter { it != SectionType.CUSTOM }
+            // 빠른 추가 버튼 — 기본 섹션 + 섹션 관리에서 추가한 섹션, 가로 스크롤
+            // (이름을 직접 입력하는 커스텀 섹션은 아래 + 버튼으로)
+            val quickOptions = buildSectionOptions(customizations)
             LazyRow(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
-                items(quickTypes.size) { index ->
-                    val type = quickTypes[index]
-                    val customization = customizations.find { it.type == type }
-                    val buttonText = customization?.buttonText ?: type.code
-                    val sectionColor = customization?.color ?: type.color
+                items(quickOptions.size) { index ->
+                    val option = quickOptions[index]
+                    val buttonText = option.buttonText
+                    val sectionColor = option.color
 
                     FilterChip(
                         selected = false,
                         modifier = Modifier.height(44.dp),
                         onClick = {
                             // 바로 섹션 추가
-                            val customName = customization?.displayText
                             val newSection = SongSection(
                                 id = UUID.randomUUID(),
                                 songId = songId,
-                                type = type,
+                                type = option.type,
                                 order = sections.size,
                                 customLabel = null,
-                                customName = customName
+                                customName = option.presetName
                             )
                             onSectionsChanged(sections + newSection)
                         },
@@ -183,7 +187,8 @@ fun SongStructureEditor(
                 val runs = com.musicon.util.groupConsecutiveSections(
                     orderedSections,
                     typeOf = { it.type },
-                    labelOf = { it.displayLabel }
+                    labelOf = { it.labelWith(customizations) },
+                    colorOf = { it.colorWith(customizations) }
                 )
                 Card {
                     FlowLayout(
@@ -196,7 +201,7 @@ fun SongStructureEditor(
                                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val chipColor = customizations.find { it.type == run.type }?.color ?: run.type.color
+                                val chipColor = run.displayColor
                                 // 이 그룹(×N)의 첫 섹션 — 비편집 상태에서 탭하면 편집 다이얼로그를 연다
                                 val firstSection = orderedSections.getOrNull(runs.take(runIndex).sumOf { it.count })
                                 Box(
@@ -377,9 +382,8 @@ private fun DraggableSectionChip(
 ) {
     var chipPosition by remember { mutableStateOf(Offset.Zero) }
 
-    // 커스터마이징 색상 찾기
-    val customization = customizations.find { it.type == section.type }
-    val sectionColor = customization?.color ?: section.type.color
+    // 커스터마이징 색상 찾기 (사용자 추가 섹션 포함)
+    val sectionColor = section.colorWith(customizations)
 
     Box(
         modifier = modifier
@@ -443,7 +447,7 @@ private fun DraggableSectionChip(
                 modifier = Modifier.fillMaxSize()
             ) {
                 Text(
-                    text = section.displayLabel,
+                    text = section.labelWith(customizations),
                     style = MaterialTheme.typography.titleMedium,
                     color = sectionColor,
                     fontWeight = FontWeight.Bold
@@ -530,9 +534,15 @@ private fun EditSectionDialog(
     onConfirm: (SongSection) -> Unit,
     onDelete: () -> Unit
 ) {
-    var selectedType by remember { mutableStateOf(section.type) }
+    val directOption = directCustomOption()
+    val options = remember(customizations, directOption) { buildSectionOptions(customizations) + directOption }
+    // 현재 섹션에 해당하는 선택지 — 사용자 추가 섹션이면 그 섹션, 아니면 타입/직접 입력
+    var selectedKey by remember(section.id) {
+        mutableStateOf(optionKeyFor(section.type, section.customName, options))
+    }
+    val selectedOption = options.firstOrNull { it.key == selectedKey } ?: options.first()
     var customLabel by remember { mutableStateOf(section.customLabel ?: "") }
-    var customName by remember { mutableStateOf(section.customName ?: "") }
+    var customName by remember { mutableStateOf(if (section.type == SectionType.CUSTOM) section.customName ?: "" else "") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -551,18 +561,17 @@ private fun EditSectionDialog(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                    SectionType.values().forEach { type ->
-                        val customization = customizations.find { it.type == type }
+                    options.forEach { option ->
                         FilterChip(
-                            selected = selectedType == type,
-                            onClick = { selectedType = type },
-                            label = { Text(customization?.buttonText ?: type.code) }
+                            selected = selectedKey == option.key,
+                            onClick = { selectedKey = option.key },
+                            label = { Text(option.buttonText) }
                         )
                     }
                 }
 
                 // 커스텀 이름 (커스텀 타입일 때만)
-                if (selectedType == SectionType.CUSTOM) {
+                if (selectedOption.isDirectCustom) {
                     OutlinedTextField(
                         value = customName,
                         onValueChange = { customName = it },
@@ -612,18 +621,10 @@ private fun EditSectionDialog(
                 // 저장 버튼
                 TextButton(
                     onClick = {
-                        val customization = customizations.find { it.type == selectedType }
-                        // 커스텀 타입은 사용자가 입력한 이름, 그 외는 커스터마이징 displayText
-                        val finalCustomName = if (selectedType == SectionType.CUSTOM) {
-                            customName.ifBlank { "Custom" }
-                        } else {
-                            customization?.displayText
-                        }
-
                         val updatedSection = section.copy(
-                            type = selectedType,
+                            type = selectedOption.type,
                             customLabel = customLabel.ifBlank { null },
-                            customName = finalCustomName
+                            customName = finalCustomNameFor(selectedOption, customName)
                         )
                         onConfirm(updatedSection)
                     }
@@ -646,7 +647,10 @@ private fun AddSectionDialog(
     onDismiss: () -> Unit,
     onConfirm: (SongSection) -> Unit
 ) {
-    var selectedType by remember { mutableStateOf(SectionType.CUSTOM) }
+    val directOption = directCustomOption()
+    val options = remember(customizations, directOption) { buildSectionOptions(customizations) + directOption }
+    var selectedKey by remember { mutableStateOf(directOption.key) }
+    val selectedOption = options.firstOrNull { it.key == selectedKey } ?: options.first()
     var customLabel by remember { mutableStateOf("") }
     var customName by remember { mutableStateOf("") }
 
@@ -665,18 +669,17 @@ private fun AddSectionDialog(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                    SectionType.values().forEach { type ->
-                        val customization = customizations.find { it.type == type }
+                    options.forEach { option ->
                         FilterChip(
-                            selected = selectedType == type,
-                            onClick = { selectedType = type },
-                            label = { Text(customization?.buttonText ?: type.code) }
+                            selected = selectedKey == option.key,
+                            onClick = { selectedKey = option.key },
+                            label = { Text(option.buttonText) }
                         )
                     }
                 }
 
                 // 커스텀 이름 (커스텀 타입일 때만)
-                if (selectedType == SectionType.CUSTOM) {
+                if (selectedOption.isDirectCustom) {
                     OutlinedTextField(
                         value = customName,
                         onValueChange = { customName = it },
@@ -701,20 +704,14 @@ private fun AddSectionDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val customization = customizations.find { it.type == selectedType }
-                    val finalCustomName = if (selectedType == SectionType.CUSTOM) {
-                        customName.ifBlank { "Custom" }
-                    } else {
-                        customization?.displayText
-                    }
                     onConfirm(
                         SongSection(
                             id = UUID.randomUUID(),
                             songId = songId,
-                            type = selectedType,
+                            type = selectedOption.type,
                             order = order,
                             customLabel = customLabel.ifBlank { null },
-                            customName = finalCustomName
+                            customName = finalCustomNameFor(selectedOption, customName)
                         )
                     )
                 }
@@ -729,3 +726,67 @@ private fun AddSectionDialog(
         }
     )
 }
+
+// ── 섹션 선택지 ──────────────────────────────────────────────────
+// 기본 섹션(V/C/P/B/I/O/Inst) + 섹션 관리에서 사용자가 추가한 섹션 + 이름 직접 입력.
+// 사용자 추가 섹션은 type=CUSTOM + customName(섹션 이름)으로 저장되어 색상/표시 텍스트가 따라온다.
+
+private data class SectionOption(
+    val type: SectionType,
+    /** 사용자 추가 섹션 이름. null이면 기본 섹션이거나 직접 입력. */
+    val presetName: String?,
+    val buttonText: String,
+    val color: Color
+) {
+    val key: String get() = "${type.name}:${presetName ?: ""}"
+
+    /** 이름을 직접 입력하는 커스텀 섹션인지 */
+    val isDirectCustom: Boolean get() = type == SectionType.CUSTOM && presetName == null
+}
+
+private fun buildSectionOptions(customizations: List<SectionCustomization>): List<SectionOption> {
+    val builtIns = SectionType.entries.filter { it != SectionType.CUSTOM }.map { type ->
+        val customization = customizations.resolveFor(type, null)
+        SectionOption(
+            type = type,
+            presetName = null,
+            buttonText = customization?.buttonText?.takeIf { it.isNotEmpty() } ?: type.code,
+            color = customization?.color ?: type.color
+        )
+    }
+    val userAdded = customizations.userAdded().map { customization ->
+        SectionOption(
+            type = SectionType.CUSTOM,
+            presetName = customization.customName,
+            buttonText = customization.buttonText.takeIf { it.isNotEmpty() }
+                ?: customization.displayText,
+            color = customization.color
+        )
+    }
+    return builtIns + userAdded
+}
+
+@Composable
+private fun directCustomOption(): SectionOption = SectionOption(
+    type = SectionType.CUSTOM,
+    presetName = null,
+    buttonText = stringResource(R.string.section_custom_direct),
+    color = SectionType.CUSTOM.color
+)
+
+/** 이미 저장된 섹션이 어떤 선택지에 해당하는지 */
+private fun optionKeyFor(
+    type: SectionType,
+    customName: String?,
+    options: List<SectionOption>
+): String {
+    if (type == SectionType.CUSTOM && !customName.isNullOrEmpty()) {
+        options.firstOrNull { it.type == SectionType.CUSTOM && it.presetName == customName }
+            ?.let { return it.key }
+    }
+    return SectionOption(type, null, "", Color.Unspecified).key
+}
+
+/** 선택지 + 직접 입력값 → 저장할 customName */
+private fun finalCustomNameFor(option: SectionOption, typedName: String): String? =
+    if (option.isDirectCustom) typedName.ifBlank { "Custom" } else option.presetName

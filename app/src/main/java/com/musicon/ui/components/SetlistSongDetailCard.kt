@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.musicon.R
 import com.musicon.domain.model.SetlistItem
+import com.musicon.util.colorWith
+import com.musicon.util.labelWith
 import com.musicon.ui.theme.BadgeKeyColor
 import com.musicon.ui.theme.BadgeTempoColor
 import com.musicon.ui.theme.BadgeTimeColor
@@ -31,7 +33,6 @@ fun SetlistSongDetailCard(
     modifier: Modifier = Modifier,
     onImageClick: ((Int) -> Unit)? = null,
     onEditClick: (() -> Unit)? = null,
-    customizationMap: Map<com.musicon.domain.model.SectionType, com.musicon.domain.model.SectionCustomization> = emptyMap(),
     customizations: List<com.musicon.domain.model.SectionCustomization> = emptyList(),
     onSectionsChanged: ((List<com.musicon.domain.model.SongSection>) -> Unit)? = null
 ) {
@@ -145,10 +146,14 @@ fun SetlistSongDetailCard(
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
+                val effectiveCustomizations = customizations.ifEmpty {
+                    com.musicon.domain.model.SectionCustomization.getDefaults()
+                }
                 val runs = com.musicon.util.groupConsecutiveSections(
                     item.sections.sortedBy { it.order },
                     typeOf = { it.type },
-                    labelOf = { it.displayLabel }
+                    labelOf = { it.labelWith(effectiveCustomizations) },
+                    colorOf = { it.colorWith(effectiveCustomizations) }
                 )
                 FlowLayout(
                     horizontalSpacing = Spacing.sm,
@@ -162,7 +167,7 @@ fun SetlistSongDetailCard(
                             SectionChip(
                                 sectionType = run.type,
                                 label = run.displayText,
-                                customization = customizationMap[run.type]
+                                color = run.displayColor
                             )
                             if (runIndex < runs.size - 1) {
                                 Icon(
