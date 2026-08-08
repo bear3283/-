@@ -120,6 +120,8 @@
     <string name="section_number_hint">例：1、2、A、B、x2…</string>
     <string name="section_custom_name">自定义名称</string>
     <string name="section_custom_name_hint">例：Drop、Tag、Vamp…</string>
+    <string name="section_custom_direct">手动输入</string>
+    <string name="section_user_delete_confirm">要从段落列表中删除“%1$s”吗？已添加到歌曲中的段落将保留。</string>
     <string name="section_add_hint">点按上方按钮以添加段落</string>
 
     <!-- 颜色 / 通用 -->
@@ -254,6 +256,7 @@
     <string name="template_section_count">%1$d 个段落</string>
     <string name="move_up_item">上移</string>
     <string name="move_down_item">下移</string>
+    <string name="drag_to_reorder">拖动以重新排序</string>
 
     <!-- 和弦试听 -->
     <string name="chord_root">根音</string>
@@ -280,6 +283,10 @@
     <string name="select_from_files_desc">从所有文件选择图片</string>
     <string name="no_sheet_music">暂无乐谱</string>
     <string name="sheet_pager">乐谱 %1$d / %2$d</string>
+    <string name="sheet_band">区间 %1$d / %2$d</string>
+    <string name="sheet_pager_band">乐谱 %1$d / %2$d · 区间 %3$d / %4$d</string>
+    <string name="sheet_view_wide">横向放大查看</string>
+    <string name="sheet_view_page">查看整页</string>
 
     <!-- 标签选择 -->
     <string name="select_tag">选择标签</string>
@@ -320,4 +327,7 @@
     <string name="guide_import_body">点按收到的 .musicon 文件用 Musicon 打开，或在 设置 → 导入数据 中选择文件。\n即使名称重复也不会覆盖，会加上 (1)、(2) 等编号作为新条目导入。\n导入歌曲会跳转到歌曲列表，导入歌单会跳转到歌单列表。</string>
     <string name="guide_pdf_title">导出为 PDF</string>
     <string name="guide_pdf_body">在歌单详情点按 ⋯ 菜单 → 导出 PDF，即可生成含乐谱的 PDF。\n在 设置 → PDF 导出设置 中可调整版式（纵向/横向）和字号。</string>
+    <!-- 平板双栏详情占位提示 -->
+    <string name="select_a_song">请选择歌曲</string>
+    <string name="select_a_setlist">请选择歌单</string>
 </resources>

@@ -27,7 +27,14 @@ class MusiconImporter(private val context: Context) {
         data class Success(
             val songs: List<Song>,
             val setlists: List<Setlist>,
-            val metadata: ExportMetadata?
+            val metadata: ExportMetadata?,
+            /**
+             * 콘티에 담긴 곡의 원본 ID → 악보 이미지.
+             *
+             * 콘티만 내보낼 때도 악보는 ZIP에 함께 담기므로(images/{originalSongId}/…),
+             * 받는 쪽에 그 곡이 없으면 이 이미지로 곡을 새로 만들어 연결한다.
+             */
+            val setlistSongImages: Map<String, List<ByteArray>> = emptyMap()
         ) : ImportResult()
 
         data class Error(val message: String) : ImportResult()
@@ -111,7 +118,15 @@ class MusiconImporter(private val context: Context) {
                 }
             }
 
-            return ImportResult.Success(songs, setlists, metadata)
+            // 콘티 항목이 가리키는 곡의 악보 — 곡 정보가 따로 없어도 살려낼 수 있게 함께 넘긴다
+            val setlistSongImages = setlists
+                .flatMap { it.items }
+                .map { it.originalSongId.toString() }
+                .distinct()
+                .associateWith { songId -> extractImagesForSong(songId, zipData) }
+                .filterValues { it.isNotEmpty() }
+
+            return ImportResult.Success(songs, setlists, metadata, setlistSongImages)
         } catch (e: Exception) {
             return ImportResult.Error("파일 파싱 실패: ${e.message}")
         }

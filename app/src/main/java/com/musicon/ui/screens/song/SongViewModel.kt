@@ -90,6 +90,9 @@ class SongViewModel @Inject constructor(
             }
             _songTagsMap.value = tagsMap
             _listUiState.update { it.copy(songTags = tagsMap) }
+            // 태그는 비동기로 채워지므로, 다 읽은 뒤 한 번 더 걸러야
+            // 태그 필터가 직전 상태로 한 박자 늦게 적용되지 않는다.
+            updateFilteredSongs()
         }
     }
 

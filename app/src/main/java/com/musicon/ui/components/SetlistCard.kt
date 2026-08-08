@@ -1,6 +1,8 @@
 package com.musicon.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -30,18 +32,28 @@ fun SetlistCard(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     isInSelectionMode: Boolean = false,
+    isHighlighted: Boolean = false,
     onLongClick: (() -> Unit)? = null
 ) {
     val dateFormat = SimpleDateFormat("yyyy.MM.dd", Locale.getDefault())
 
-    val containerColor = if (isSelected)
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
-    else
-        MaterialTheme.colorScheme.surface
+    val containerColor = when {
+        isSelected -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+        isHighlighted -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+        else -> MaterialTheme.colorScheme.surface
+    }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (isHighlighted && !isInSelectionMode)
+                    Modifier.border(
+                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+                        MaterialTheme.shapes.medium
+                    )
+                else Modifier
+            )
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick

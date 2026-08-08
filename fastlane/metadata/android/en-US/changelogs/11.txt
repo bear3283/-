@@ -1,0 +1,8 @@
+• Reworked performance view — tap sides to turn pages, screen stays awake
+• New band mode — split sheets into wide strips for a bigger view
+• Tablet two-pane layout — list and detail side by side
+• Drag to reorder songs in a setlist
+• Fixed section numbers missing in PDF export (V2 showed as V)
+• Add your own sections in Section Management — name, label and color
+• Fixed missing sheet music in shared setlists
+• Faster list loading, smoother sheet music paging

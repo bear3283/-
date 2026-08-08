@@ -16,19 +16,37 @@ import javax.inject.Singleton
 class SongRepository @Inject constructor(
     private val songDao: SongDao
 ) {
+    /**
+     * 목록용 곡 조회. **악보 이미지는 싣지 않는다.**
+     *
+     * 악보는 곡당 최대 2MB짜리 BLOB이라, 목록을 그릴 때마다 전부 읽으면
+     * 곡이 수십 개만 돼도 수백 MB를 쓰고 CursorWindow 한계에 걸린다.
+     * 악보가 필요한 화면은 [getSongById]/[observeSongById]로 한 곡씩 읽는다.
+     *
+     * 섹션은 곡별로 나눠 조회하지 않고 한 번에 읽어 곡 ID로 묶는다(쿼리 2번).
+     */
     fun getAllSongs(): Flow<List<Song>> {
-        // ✅ Fixed: Remove duplicate flow combine
-        return songDao.getAllSongs().map { songs ->
+        return combine(
+            songDao.getAllSongs(),
+            songDao.observeAllSections()
+        ) { songs, allSections ->
+            val sectionsBySongId = allSections.groupBy { it.songId }
             songs.map { songEntity ->
-                // Note: These are suspend functions called in map {}
-                // Consider moving to separate flows for full reactivity
-                val sections = songDao.getSectionsBySongId(songEntity.id)
-                val images = songDao.getImagesBySongId(songEntity.id)
                 songEntity.toDomain(
-                    sections = sections,
-                    images = images.map { it.imageData }
+                    sections = sectionsBySongId[songEntity.id].orEmpty(),
+                    images = emptyList()
                 )
             }
+        }
+    }
+
+    /** 내보내기·백업처럼 악보 원본까지 필요한 경우에만 쓴다. */
+    suspend fun getAllSongsWithImages(): List<Song> {
+        return songDao.getAllSongsOnce().map { songEntity ->
+            songEntity.toDomain(
+                sections = songDao.getSectionsBySongId(songEntity.id),
+                images = songDao.getImagesBySongId(songEntity.id).map { it.imageData }
+            )
         }
     }
 

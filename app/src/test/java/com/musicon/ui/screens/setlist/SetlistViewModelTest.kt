@@ -11,6 +11,7 @@ import com.musicon.domain.usecase.*
 import io.mockk.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -66,6 +67,8 @@ class SetlistViewModelTest {
 
         // Default mock returns for repositories
         every { tagRepository.getAllTags() } returns flowOf(emptyList())
+        // 목록을 불러올 때 콘티마다 태그를 조회한다
+        every { tagRepository.getTagsForSetlist(any()) } returns flowOf(emptyList())
         every { folderRepository.getAllFolders() } returns flowOf(emptyList())
     }
 
@@ -95,9 +98,9 @@ class SetlistViewModelTest {
     @Test
     fun `init handles error loading setlists`() = runTest {
         // Given: Mock use case throws error
-        every { getAllSetlistsUseCase() } returns flowOf<List<Setlist>>().also {
-            throw Exception("Database error")
-        }
+        // (수집할 때 던져야 ViewModel의 catch가 잡는다.
+        //  .also { throw } 는 mock을 세우는 시점에 터져 테스트 자체가 실패했다)
+        every { getAllSetlistsUseCase() } returns flow { throw Exception("Database error") }
 
         // When: ViewModel is created
         viewModel = createViewModel()
@@ -258,6 +261,67 @@ class SetlistViewModelTest {
                             updatedSetlist.items[1].title == "Song 1" &&
                             updatedSetlist.items[1].order == 1
                 },
+                true
+            )
+        }
+    }
+
+    @Test
+    fun `moveItemLocal moves item without saving`() = runTest {
+        // Given: 곡 3개짜리 콘티
+        val setlistId = UUID.randomUUID()
+        val items = listOf(
+            createTestSetlistItem("Song 1", 0, setlistId),
+            createTestSetlistItem("Song 2", 1, setlistId),
+            createTestSetlistItem("Song 3", 2, setlistId)
+        )
+        val setlist = createTestSetlistWithItems("Test Setlist", items, setlistId)
+
+        every { getAllSetlistsUseCase() } returns flowOf(emptyList())
+        every { getSetlistByIdUseCase(setlistId) } returns flowOf(setlist)
+        coEvery { songRepository.getSongById(any()) } returns null
+
+        viewModel = createViewModel()
+        viewModel.loadSetlist(setlistId)
+
+        // When: 맨 위 곡을 맨 아래로 (드래그 도중 한 칸씩 호출된다)
+        viewModel.moveItemLocal(0, 1)
+        viewModel.moveItemLocal(1, 2)
+
+        // Then: 자리 교환이 아니라 밀어내기 — 나머지 곡의 상대 순서가 유지된다
+        val result = viewModel.detailUiState.value.setlist!!.items
+        assertEquals(listOf("Song 2", "Song 3", "Song 1"), result.map { it.title })
+        assertEquals(listOf(0, 1, 2), result.map { it.order })
+
+        // 그리고 드래그 중에는 저장하지 않는다
+        coVerify(exactly = 0) { saveSetlistUseCase(any(), any()) }
+    }
+
+    @Test
+    fun `commitItemOrder saves current order once`() = runTest {
+        // Given
+        val setlistId = UUID.randomUUID()
+        val items = listOf(
+            createTestSetlistItem("Song 1", 0, setlistId),
+            createTestSetlistItem("Song 2", 1, setlistId)
+        )
+        val setlist = createTestSetlistWithItems("Test Setlist", items, setlistId)
+
+        every { getAllSetlistsUseCase() } returns flowOf(emptyList())
+        every { getSetlistByIdUseCase(setlistId) } returns flowOf(setlist)
+        coEvery { songRepository.getSongById(any()) } returns null
+
+        viewModel = createViewModel()
+        viewModel.loadSetlist(setlistId)
+
+        // When: 드래그로 옮긴 뒤 손을 떼면 한 번 저장
+        viewModel.moveItemLocal(0, 1)
+        viewModel.commitItemOrder()
+
+        // Then: 저장은 딱 한 번, 바뀐 순서로
+        coVerify(exactly = 1) {
+            saveSetlistUseCase(
+                match { saved -> saved.items.map { it.title } == listOf("Song 2", "Song 1") },
                 true
             )
         }

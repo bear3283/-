@@ -31,6 +31,8 @@ fun AddSongToSetlistScreen(
 ) {
     val detailUiState by viewModel.detailUiState.collectAsState()
     val addSongUiState by viewModel.addSongUiState.collectAsState()
+    val customizationViewModel: com.musicon.ui.screens.settings.SectionCustomizationViewModel = hiltViewModel()
+    val customizations by customizationViewModel.customizations.collectAsState()
     var selectedSongIds by remember { mutableStateOf(setOf<UUID>()) }
 
     LaunchedEffect(setlistId) {
@@ -177,7 +179,8 @@ fun AddSongToSetlistScreen(
                             ) { item ->
                                 AddedSongCard(
                                     item = item,
-                                    index = existingItems.indexOf(item)
+                                    index = existingItems.indexOf(item),
+                                    customizations = customizations
                                 )
                             }
 

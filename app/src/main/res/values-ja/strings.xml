@@ -120,6 +120,8 @@
     <string name="section_number_hint">例：1, 2, A, B, x2…</string>
     <string name="section_custom_name">カスタム名</string>
     <string name="section_custom_name_hint">例：Drop, Tag, Vamp…</string>
+    <string name="section_custom_direct">名前を入力</string>
+    <string name="section_user_delete_confirm">「%1$s」をセクション一覧から削除しますか？曲にすでに追加されたセクションはそのまま残ります。</string>
     <string name="section_add_hint">上のボタンをタップしてセクションを追加</string>
 
     <!-- 色 / 共通 -->
@@ -254,6 +256,7 @@
     <string name="template_section_count">%1$dセクション</string>
     <string name="move_up_item">上へ移動</string>
     <string name="move_down_item">下へ移動</string>
+    <string name="drag_to_reorder">ドラッグして並べ替え</string>
 
     <!-- コード試聴 -->
     <string name="chord_root">ルート</string>
@@ -280,6 +283,10 @@
     <string name="select_from_files_desc">すべてのファイルから画像を選択</string>
     <string name="no_sheet_music">楽譜がありません</string>
     <string name="sheet_pager">楽譜 %1$d / %2$d</string>
+    <string name="sheet_band">区間 %1$d / %2$d</string>
+    <string name="sheet_pager_band">楽譜 %1$d / %2$d · 区間 %3$d / %4$d</string>
+    <string name="sheet_view_wide">横向きで大きく表示</string>
+    <string name="sheet_view_page">ページ全体を表示</string>
 
     <!-- タグ選択 -->
     <string name="select_tag">タグを選択</string>
@@ -320,4 +327,7 @@
     <string name="guide_import_body">受け取った .musicon ファイルをタップして Musicon で開くか、設定 → データのインポート からファイルを選びます。\n同じ名前があっても上書きされず、(1)(2) のように番号を付けて新規に追加されます。\n曲を取り込むと曲リスト、セットリストを取り込むとセットリストへ移動します。</string>
     <string name="guide_pdf_title">PDF に書き出す</string>
     <string name="guide_pdf_body">セットリストの詳細で ⋯ メニュー → PDF 書き出し をタップすると、楽譜入りの PDF が作成されます。\n設定 → PDF 書き出し設定 でレイアウト（縦／横）と文字サイズを調整できます。</string>
+    <!-- タブレット2ペイン詳細のプレースホルダー -->
+    <string name="select_a_song">曲を選択してください</string>
+    <string name="select_a_setlist">セットリストを選択してください</string>
 </resources>

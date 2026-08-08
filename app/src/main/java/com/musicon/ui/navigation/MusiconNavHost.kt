@@ -147,14 +147,18 @@ fun MusiconNavHost(
             startDestination = Screen.Songs.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            // Song List
+            // Song List (태블릿: 리스트+상세 2-pane / 폰: 단일)
             composable(Screen.Songs.route) {
-                SongListScreen(
+                SongsPane(
+                    windowSize = windowSize,
                     onSongClick = { songId ->
                         navController.navigate(Screen.SongDetail.createRoute(songId.toString()))
                     },
-                    onAddSongClick = {
+                    onAddSong = {
                         navController.navigate(Screen.AddSong.route)
+                    },
+                    onEditSong = { songId ->
+                        navController.navigate(Screen.EditSong.createRoute(songId.toString()))
                     }
                 )
             }
@@ -197,14 +201,24 @@ fun MusiconNavHost(
                 }
             }
 
-            // Setlist List
+            // Setlist List (태블릿: 리스트+상세 2-pane / 폰: 단일)
             composable(Screen.Setlists.route) {
-                SetlistListScreen(
+                SetlistsPane(
+                    windowSize = windowSize,
                     onSetlistClick = { setlistId ->
                         navController.navigate(Screen.SetlistDetail.createRoute(setlistId.toString()))
                     },
-                    onAddSetlistClick = {
+                    onAddSetlist = {
                         navController.navigate(Screen.AddSetlist.route)
+                    },
+                    onEditSetlist = { setlistId ->
+                        navController.navigate(Screen.EditSetlist.createRoute(setlistId.toString()))
+                    },
+                    onEditSong = { songId ->
+                        navController.navigate(Screen.EditSong.createRoute(songId.toString()))
+                    },
+                    onSheetMusicView = { setlistId, songIndex ->
+                        navController.navigate(Screen.SetlistSheetMusicView.createRoute(setlistId.toString(), songIndex))
                     }
                 )
             }

@@ -52,7 +52,6 @@ fun SetlistDetailScreen(
     // Get customization repository via ViewModel
     val customizationViewModel: SectionCustomizationViewModel = hiltViewModel()
     val customizations by customizationViewModel.customizations.collectAsState()
-    val customizationMap = customizations.associateBy { it.type }
 
     // 이 콘티를 카드 이미지 + 텍스트 + .musicon 파일로 함께 공유(서버 불필요)
     fun shareSetlist() {
@@ -434,7 +433,6 @@ fun SetlistDetailScreen(
                                         onEditClick = {
                                             onEditSongClick(item.originalSongId)
                                         },
-                                        customizationMap = customizationMap,
                                         customizations = customizations,
                                         onSectionsChanged = { newSections ->
                                             viewModel.updateItemSections(item.id, newSections)

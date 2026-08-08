@@ -21,8 +21,10 @@ import com.musicon.domain.model.SetlistFilterState
 import com.musicon.domain.model.FilterMode
 import com.musicon.domain.model.PdfLayout
 import com.musicon.domain.usecase.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.withContext
 import com.musicon.util.PdfDocumentGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -114,6 +116,9 @@ class SetlistViewModel @Inject constructor(
             }
             _setlistTagsMap.value = tagsMap
             _listUiState.update { it.copy(setlistTags = tagsMap) }
+            // 태그는 비동기로 채워지므로, 다 읽은 뒤 한 번 더 걸러야
+            // 태그 필터가 직전 상태로 한 박자 늦게 적용되지 않는다.
+            updateFilteredSetlists()
         }
     }
 
@@ -416,15 +421,18 @@ class SetlistViewModel @Inject constructor(
                 ] ?: 1f
 
                 // Generate PDF with selected layout
-                val pdfFile = PdfDocumentGenerator.generateSetlistPdf(
-                    context = context,
-                    setlist = setlist,
-                    songImages = songImages,
-                    songs = songsMap,
-                    customizations = customizations,
-                    layout = layout,
-                    textScale = textScale
-                )
+                // 비트맵 디코딩 + 렌더링 + 파일 쓰기라 메인 스레드에서 하면 화면이 멈춘다
+                val pdfFile = withContext(Dispatchers.IO) {
+                    PdfDocumentGenerator.generateSetlistPdf(
+                        context = context,
+                        setlist = setlist,
+                        songImages = songImages,
+                        songs = songsMap,
+                        customizations = customizations,
+                        layout = layout,
+                        textScale = textScale
+                    )
+                }
 
                 _detailUiState.update {
                     it.copy(
@@ -447,33 +455,45 @@ class SetlistViewModel @Inject constructor(
         _detailUiState.update { it.copy(generatedPdfFile = null) }
     }
 
-    fun moveItem(fromIndex: Int, toIndex: Int) {
+    /**
+     * 곡 순서를 화면에서만 바꾼다(저장하지 않음).
+     *
+     * 드래그로 순서를 바꾸는 동안에는 한 칸 넘어갈 때마다 호출되므로,
+     * 여기서 DB에 쓰면 드래그 한 번에 수십 번 쓰기가 일어난다.
+     * 저장은 손을 뗐을 때 [commitItemOrder]에서 한 번만 한다.
+     */
+    fun moveItemLocal(fromIndex: Int, toIndex: Int) {
+        val currentSetlist = _detailUiState.value.setlist ?: return
+        val items = currentSetlist.items.sortedBy { it.order }.toMutableList()
+        if (fromIndex !in items.indices || toIndex !in items.indices) return
+        if (fromIndex == toIndex) return
+
+        // 자리 교환(swap)이 아니라 뽑아서 끼워넣기(move).
+        // 두 칸 이상 건너뛰어도 사이 항목들의 상대 순서가 유지된다.
+        items.add(toIndex, items.removeAt(fromIndex))
+
+        val updatedItems = items.mapIndexed { index, item -> item.copy(order = index) }
+        _detailUiState.update { it.copy(setlist = currentSetlist.copy(items = updatedItems)) }
+    }
+
+    /** 드래그가 끝난 뒤 현재 화면의 곡 순서를 저장한다. */
+    fun commitItemOrder() {
+        val currentSetlist = _detailUiState.value.setlist ?: return
         viewModelScope.launch {
-            val currentSetlist = _detailUiState.value.setlist ?: return@launch
-
-            // Create a mutable list and swap items
-            val items = currentSetlist.items.sortedBy { it.order }.toMutableList()
-            if (fromIndex in items.indices && toIndex in items.indices) {
-                // Swap items
-                val temp = items[fromIndex]
-                items[fromIndex] = items[toIndex]
-                items[toIndex] = temp
-
-                // Update order for all items
-                val updatedItems = items.mapIndexed { index, item ->
-                    item.copy(order = index)
+            try {
+                saveSetlistUseCase(currentSetlist, isUpdate = true)
+            } catch (e: Exception) {
+                _detailUiState.update {
+                    it.copy(error = e.message ?: "Failed to save order")
                 }
-
-                // Update setlist with new order
-                val updatedSetlist = currentSetlist.copy(items = updatedItems)
-
-                // Save to database
-                saveSetlistUseCase(updatedSetlist, isUpdate = true)
-
-                // Update UI state immediately for responsiveness
-                _detailUiState.update { it.copy(setlist = updatedSetlist) }
             }
         }
+    }
+
+    /** 한 번에 옮기고 바로 저장(접근성 동작 등 단발 이동용). */
+    fun moveItem(fromIndex: Int, toIndex: Int) {
+        moveItemLocal(fromIndex, toIndex)
+        commitItemOrder()
     }
 
     fun removeSongFromSetlist(itemId: UUID) {

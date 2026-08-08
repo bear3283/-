@@ -5,15 +5,29 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.musicon.R
 import com.musicon.domain.model.SetlistItem
+import com.musicon.util.colorWith
+import com.musicon.util.labelWith
 import com.musicon.ui.theme.Spacing
 
+/**
+ * 콘티 항목 카드.
+ *
+ * 순서 변경은 [dragHandleModifier]가 주어졌을 때 오른쪽 손잡이를 끌어서 한다.
+ * 끌기를 쓸 수 없는 접근성 환경을 위해 [onMoveUp]/[onMoveDown]은 화면에 버튼으로
+ * 노출하지 않고 TalkBack 커스텀 동작으로만 제공한다.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetlistItemCard(
@@ -23,13 +37,32 @@ fun SetlistItemCard(
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    dragHandleModifier: Modifier? = null,
     showSections: Boolean = true,
+    customizations: List<com.musicon.domain.model.SectionCustomization> = emptyList(),
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val accessibilityActions = remember(onMoveUp, onMoveDown, context) {
+        buildList {
+            onMoveUp?.let {
+                add(CustomAccessibilityAction(context.getString(R.string.move_up_item)) { it(); true })
+            }
+            onMoveDown?.let {
+                add(CustomAccessibilityAction(context.getString(R.string.move_down_item)) { it(); true })
+            }
+        }
+    }
+
     Card(
         onClick = onClick ?: {},
         enabled = onClick != null,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (accessibilityActions.isEmpty()) Modifier
+                else Modifier.semantics { customActions = accessibilityActions }
+            ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
@@ -79,6 +112,9 @@ fun SetlistItemCard(
 
                 // Sections preview
                 if (showSections && item.sections.isNotEmpty()) {
+                    val effectiveCustomizations = customizations.ifEmpty {
+                        com.musicon.domain.model.SectionCustomization.getDefaults()
+                    }
                     FlowLayout(
                         horizontalSpacing = 4.dp,
                         verticalSpacing = 4.dp
@@ -86,7 +122,8 @@ fun SetlistItemCard(
                         item.sections.sortedBy { it.order }.take(5).forEach { section ->
                             SectionChip(
                                 sectionType = section.type,
-                                label = section.displayLabel,
+                                label = section.labelWith(effectiveCustomizations),
+                                color = section.colorWith(effectiveCustomizations),
                                 modifier = Modifier.height(24.dp)
                             )
                         }
@@ -101,39 +138,11 @@ fun SetlistItemCard(
                 }
             }
 
-            // Action Buttons (Move Up/Down, Delete)
+            // Action Buttons (Delete, Drag Handle)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Move Up Button
-                if (onMoveUp != null) {
-                    IconButton(
-                        onClick = onMoveUp,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowUp,
-                            contentDescription = stringResource(R.string.move_up_item),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                // Move Down Button
-                if (onMoveDown != null) {
-                    IconButton(
-                        onClick = onMoveDown,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = stringResource(R.string.move_down_item),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
                 // Delete Button
                 if (onDelete != null) {
                     IconButton(
@@ -144,6 +153,20 @@ fun SetlistItemCard(
                             imageVector = Icons.Default.Delete,
                             contentDescription = stringResource(R.string.action_delete),
                             tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+
+                // Drag Handle — 끌어서 순서 변경
+                if (dragHandleModifier != null) {
+                    Box(
+                        modifier = dragHandleModifier.size(44.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DragHandle,
+                            contentDescription = stringResource(R.string.drag_to_reorder),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

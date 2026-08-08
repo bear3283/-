@@ -120,6 +120,8 @@
     <string name="section_number_hint">ej. 1, 2, A, B, x2…</string>
     <string name="section_custom_name">Nombre personalizado</string>
     <string name="section_custom_name_hint">ej. Drop, Tag, Vamp…</string>
+    <string name="section_custom_direct">Escribir nombre</string>
+    <string name="section_user_delete_confirm">¿Quitar ‘%1$s’ de la lista de secciones? Las secciones ya añadidas a las canciones se mantienen.</string>
     <string name="section_add_hint">Toca un botón de arriba para añadir una sección</string>
 
     <!-- Color / común -->
@@ -254,6 +256,7 @@
     <string name="template_section_count">%1$d secciones</string>
     <string name="move_up_item">Subir</string>
     <string name="move_down_item">Bajar</string>
+    <string name="drag_to_reorder">Arrastrar para reordenar</string>
 
     <!-- Escuchar acordes -->
     <string name="chord_root">Fundamental</string>
@@ -280,6 +283,10 @@
     <string name="select_from_files_desc">Elegir una imagen de todos los archivos</string>
     <string name="no_sheet_music">No hay partitura</string>
     <string name="sheet_pager">Partitura %1$d / %2$d</string>
+    <string name="sheet_band">Sección %1$d / %2$d</string>
+    <string name="sheet_pager_band">Partitura %1$d / %2$d · Sección %3$d / %4$d</string>
+    <string name="sheet_view_wide">Vista ancha</string>
+    <string name="sheet_view_page">Vista de página completa</string>
 
     <!-- Selección de etiquetas -->
     <string name="select_tag">Seleccionar etiquetas</string>
@@ -320,4 +327,7 @@
     <string name="guide_import_body">Toca el archivo .musicon recibido para abrirlo en Musicon, o elige el archivo en Ajustes → Importar datos.\nAunque el nombre ya exista, no se sobrescribe: se añade un número como (1) o (2) y se importa como nuevo.\nAl importar una canción se abre la lista de canciones; al importar un setlist, la lista de setlists.</string>
     <string name="guide_pdf_title">Exportar a PDF</string>
     <string name="guide_pdf_body">En el detalle del setlist, toca el menú ⋯ → Exportar PDF para crear un PDF con las partituras.\nEn Ajustes → Configuración de exportación PDF puedes ajustar el diseño (vertical/horizontal) y el tamaño del texto.</string>
+    <!-- Marcadores de posición del panel de detalle en tablets -->
+    <string name="select_a_song">Selecciona una canción</string>
+    <string name="select_a_setlist">Selecciona un setlist</string>
 </resources>

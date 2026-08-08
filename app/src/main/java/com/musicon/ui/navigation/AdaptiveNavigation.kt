@@ -34,49 +34,27 @@ fun AdaptiveNavigationScaffold(
     onNavigate: (String) -> Unit,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    if (WindowSizeUtils.shouldShowNavigationRail(windowSize)) {
-        // Expanded: NavigationRail (좌측 사이드바)
-        NavigationRailLayout(
-            currentRoute = currentRoute,
-            onNavigate = onNavigate,
-            content = content
-        )
-    } else {
-        // Compact/Medium: Bottom Navigation
-        BottomNavigationLayout(
-            currentRoute = currentRoute,
-            onNavigate = onNavigate,
-            content = content
-        )
-    }
-}
+    // 악보보기(공연) 모드에서는 네비게이션을 숨기고 전체 화면을 쓴다
+    val hideNavigation = currentRoute.contains("/sheet-music/")
+    val useRail = WindowSizeUtils.shouldShowNavigationRail(windowSize)
 
-/**
- * Bottom Navigation 레이아웃 (스마트폰)
- */
-@Composable
-private fun BottomNavigationLayout(
-    currentRoute: String,
-    onNavigate: (String) -> Unit,
-    content: @Composable (PaddingValues) -> Unit
-) {
-    // 악보보기 모드에서는 하단 탭바를 숨김
-    val shouldHideBottomBar = currentRoute.contains("/sheet-music/")
     val isDarkTheme = isSystemInDarkTheme()
-
     // 다크모드 대응 배경색
-    val navBarColor = if (isDarkTheme) {
+    val navColor = if (isDarkTheme) {
         Color(0xFF1C1B1F).copy(alpha = 0.85f)  // Material 3 dark surface
     } else {
         Color.White.copy(alpha = 0.85f)
     }
 
+    // 레일/하단바를 갈아끼우더라도 [content]는 항상 같은 자리에서 호출해야 한다.
+    // 예전처럼 최상위 if/else로 레이아웃을 통째로 나누면, 화면을 돌려 크기 등급이 바뀔 때
+    // NavHost가 통째로 파괴됐다가 다시 만들어져 열려 있던 화면의 상태가 전부 날아간다.
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         bottomBar = {
-            if (!shouldHideBottomBar) {
+            if (!hideNavigation && !useRail) {
                 NavigationBar(
-                    containerColor = navBarColor,
+                    containerColor = navColor,
                     tonalElevation = 0.dp
                 ) {
                     NavigationDestinations.forEach { destination ->
@@ -97,64 +75,33 @@ private fun BottomNavigationLayout(
             }
         }
     ) { paddingValues ->
-        content(paddingValues)
-    }
-}
-
-/**
- * Navigation Rail 레이아웃 (태블릿)
- */
-@Composable
-private fun NavigationRailLayout(
-    currentRoute: String,
-    onNavigate: (String) -> Unit,
-    content: @Composable (PaddingValues) -> Unit
-) {
-    // 악보보기 모드에서는 네비게이션 레일을 숨김
-    val shouldHideNavigationRail = currentRoute.contains("/sheet-music/")
-    val isDarkTheme = isSystemInDarkTheme()
-
-    // 다크모드 대응 배경색
-    val navRailColor = if (isDarkTheme) {
-        Color(0xFF1C1B1F).copy(alpha = 0.85f)  // Material 3 dark surface
-    } else {
-        Color.White.copy(alpha = 0.85f)
-    }
-
-    if (shouldHideNavigationRail) {
-        // 악보보기 모드: 네비게이션 없이 전체 화면
-        Box(modifier = Modifier.fillMaxSize()) {
-            content(PaddingValues(0.dp))
-        }
-    } else {
-        // 일반 모드: Navigation Rail 표시
         Row(modifier = Modifier.fillMaxSize()) {
-            // Left: Navigation Rail
-            NavigationRail(
-                modifier = Modifier.fillMaxHeight(),
-                containerColor = navRailColor
-            ) {
-                Spacer(Modifier.height(16.dp))
+            if (!hideNavigation && useRail) {
+                NavigationRail(
+                    modifier = Modifier.fillMaxHeight(),
+                    containerColor = navColor
+                ) {
+                    Spacer(Modifier.height(16.dp))
 
-                NavigationDestinations.forEach { destination ->
-                    val label = stringResource(destination.labelRes)
-                    NavigationRailItem(
-                        selected = currentRoute.startsWith(destination.route),
-                        onClick = { onNavigate(destination.route) },
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                contentDescription = label
-                            )
-                        },
-                        label = { Text(label) }
-                    )
+                    NavigationDestinations.forEach { destination ->
+                        val label = stringResource(destination.labelRes)
+                        NavigationRailItem(
+                            selected = currentRoute.startsWith(destination.route),
+                            onClick = { onNavigate(destination.route) },
+                            icon = {
+                                Icon(
+                                    imageVector = destination.icon,
+                                    contentDescription = label
+                                )
+                            },
+                            label = { Text(label) }
+                        )
+                    }
                 }
             }
 
-            // Right: Content
             Box(modifier = Modifier.weight(1f)) {
-                content(PaddingValues(0.dp))
+                content(paddingValues)
             }
         }
     }

@@ -8,11 +8,16 @@ import com.musicon.data.export.MusiconExporter
 import com.musicon.data.export.MusiconImporter
 import com.musicon.data.repository.SetlistRepository
 import com.musicon.data.repository.SongRepository
+import com.musicon.domain.model.SetlistItem
+import com.musicon.domain.model.Song
+import com.musicon.domain.model.SongSection
 import com.musicon.domain.usecase.GetAllSetlistsUseCase
 import com.musicon.domain.usecase.GetAllSongsUseCase
 import com.musicon.domain.usecase.SaveSetlistUseCase
 import com.musicon.domain.usecase.SaveSongUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,10 +59,15 @@ class ExportImportViewModel @Inject constructor(
 
             try {
                 val exporter = MusiconExporter(context)
-                val songs = getAllSongsUseCase().first()
+                // 내보내기는 악보 원본이 필요하므로 이미지까지 함께 읽는다
+                // (목록용 getAllSongsUseCase는 이미지를 싣지 않는다)
+                val songs = songRepository.getAllSongsWithImages()
                 val setlists = getAllSetlistsUseCase().first()
 
-                val file = exporter.exportLibrary(songs, setlists)
+                // ZIP 압축 + 파일 쓰기는 메인 스레드에서 하면 안 된다
+                val file = withContext(Dispatchers.IO) {
+                    exporter.exportLibrary(songs, setlists)
+                }
 
                 _uiState.update {
                     it.copy(
@@ -82,13 +92,23 @@ class ExportImportViewModel @Inject constructor(
 
             try {
                 val importer = MusiconImporter(context)
-                val result = importer.importFromUri(uri)
+                // ZIP 전체를 읽어 메모리에 푸는 작업 — 메인 스레드에서 하면 ANR
+                val result = withContext(Dispatchers.IO) {
+                    importer.importFromUri(uri)
+                }
 
                 when (result) {
                     is MusiconImporter.ImportResult.Success -> {
+                        val existingSongs = getAllSongsUseCase().first()
                         // 기존 제목 수집 — 이름 충돌 시 "(N)"을 붙여 덮어쓰지 않고 항상 새로 추가
-                        val usedSongTitles = getAllSongsUseCase().first().map { it.title }.toMutableSet()
+                        val usedSongTitles = existingSongs.map { it.title }.toMutableSet()
                         val usedSetlistTitles = getAllSetlistsUseCase().first().map { it.title }.toMutableSet()
+                        val existingSongIds = existingSongs.map { it.id }.toSet()
+
+                        // 가져온 곡의 옛 ID → 새로 저장된 ID.
+                        // 콘티 항목의 originalSongId를 이 표로 다시 이어줘야
+                        // 복원한 콘티에서 악보·곡 정보가 그대로 보인다.
+                        val songIdMap = mutableMapOf<UUID, UUID>()
 
                         // Save imported songs — 항상 새 ID로 추가(덮어쓰기 방지)
                         var savedSongs = 0
@@ -103,6 +123,7 @@ class ExportImportViewModel @Inject constructor(
                             )
                             try {
                                 saveSongUseCase(copy, isUpdate = false)
+                                songIdMap[song.id] = newId
                                 savedSongs++
                             } catch (e: Exception) {
                                 // Skip if save fails
@@ -115,20 +136,30 @@ class ExportImportViewModel @Inject constructor(
                             val newTitle = uniqueTitle(setlist.title, usedSetlistTitles)
                             usedSetlistTitles.add(newTitle)
                             val newSetlistId = UUID.randomUUID()
-                            val copy = setlist.copy(
-                                id = newSetlistId,
-                                title = newTitle,
-                                items = setlist.items.map { item ->
-                                    val newItemId = UUID.randomUUID()
-                                    item.copy(
-                                        id = newItemId,
-                                        setlistId = newSetlistId,
-                                        sections = item.sections.map { it.copy(id = UUID.randomUUID(), setlistItemId = newItemId) }
-                                    )
-                                }
-                            )
+
+                            val newItems = setlist.items.map { item ->
+                                val newItemId = UUID.randomUUID()
+                                val resolved = resolveSongId(
+                                    item = item,
+                                    songIdMap = songIdMap,
+                                    existingSongIds = existingSongIds,
+                                    images = result.setlistSongImages[item.originalSongId.toString()],
+                                    usedSongTitles = usedSongTitles
+                                )
+                                if (resolved.created) savedSongs++
+                                item.copy(
+                                    id = newItemId,
+                                    setlistId = newSetlistId,
+                                    originalSongId = resolved.id,
+                                    sections = item.sections.map { it.copy(id = UUID.randomUUID(), setlistItemId = newItemId) }
+                                )
+                            }
+
                             try {
-                                saveSetlistUseCase(copy, isUpdate = false)
+                                saveSetlistUseCase(
+                                    setlist.copy(id = newSetlistId, title = newTitle, items = newItems),
+                                    isUpdate = false
+                                )
                                 savedSetlists++
                             } catch (e: Exception) {
                                 // Skip if save fails
@@ -159,6 +190,62 @@ class ExportImportViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private data class ResolvedSong(val id: UUID, val created: Boolean)
+
+    /**
+     * 콘티 항목이 가리키는 곡을 이 기기의 곡 ID로 잇는다.
+     *
+     * 1. 방금 같이 가져온 곡이면 그 새 ID로
+     * 2. 이미 기기에 있는 곡이면 그대로
+     * 3. 둘 다 아니면(콘티만 공유받은 경우) 항목에 담긴 정보와 ZIP 속 악보로 곡을 새로 만들어 연결
+     *
+     * 3번이 없으면 공유받은 콘티에서 악보가 한 장도 보이지 않는다.
+     */
+    private suspend fun resolveSongId(
+        item: SetlistItem,
+        songIdMap: MutableMap<UUID, UUID>,
+        existingSongIds: Set<UUID>,
+        images: List<ByteArray>?,
+        usedSongTitles: MutableSet<String>
+    ): ResolvedSong {
+        val originalId = item.originalSongId
+        songIdMap[originalId]?.let { return ResolvedSong(it, created = false) }
+        if (originalId in existingSongIds) return ResolvedSong(originalId, created = false)
+
+        val newSongId = UUID.randomUUID()
+        val title = uniqueTitle(item.title, usedSongTitles)
+        usedSongTitles.add(title)
+
+        val song = Song(
+            id = newSongId,
+            title = title,
+            tempo = item.tempo,
+            key = item.key,
+            timeSignature = item.timeSignature,
+            notes = item.notes,
+            youtubeLink = item.youtubeLink,
+            sheetMusicImages = images.orEmpty(),
+            sections = item.sections.sortedBy { it.order }.mapIndexed { index, section ->
+                SongSection(
+                    songId = newSongId,
+                    type = section.type,
+                    order = index,
+                    customLabel = section.customLabel,
+                    customName = section.customName
+                )
+            }
+        )
+
+        return try {
+            saveSongUseCase(song, isUpdate = false)
+            songIdMap[originalId] = newSongId
+            ResolvedSong(newSongId, created = true)
+        } catch (e: Exception) {
+            // 곡 생성이 실패해도 콘티 자체는 살린다(악보만 안 보임)
+            ResolvedSong(originalId, created = false)
         }
     }
 

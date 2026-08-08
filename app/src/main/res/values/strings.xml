@@ -122,6 +122,8 @@
     <string name="section_number_hint">예: 1, 2, A, B, x2…</string>
     <string name="section_custom_name">커스텀 이름</string>
     <string name="section_custom_name_hint">예: Drop, Tag, Vamp…</string>
+    <string name="section_custom_direct">직접 입력</string>
+    <string name="section_user_delete_confirm">‘%1$s’ 섹션을 목록에서 삭제할까요? 이미 곡에 추가된 섹션은 그대로 남습니다.</string>
     <string name="section_add_hint">위 버튼을 눌러 섹션을 추가하세요</string>
 
     <!-- 색상/공통 -->
@@ -256,6 +258,7 @@
     <string name="template_section_count">%1$d개 섹션</string>
     <string name="move_up_item">위로 이동</string>
     <string name="move_down_item">아래로 이동</string>
+    <string name="drag_to_reorder">끌어서 순서 변경</string>
 
     <!-- 코드 미리 듣기 -->
     <string name="chord_root">근음</string>
@@ -282,6 +285,10 @@
     <string name="select_from_files_desc">모든 파일에서 이미지 선택</string>
     <string name="no_sheet_music">악보가 없습니다</string>
     <string name="sheet_pager">악보 %1$d / %2$d</string>
+    <string name="sheet_band">악보 구간 %1$d / %2$d</string>
+    <string name="sheet_pager_band">악보 %1$d / %2$d · 구간 %3$d / %4$d</string>
+    <string name="sheet_view_wide">가로로 크게 보기</string>
+    <string name="sheet_view_page">한 장씩 보기</string>
 
     <!-- 태그 선택 -->
     <string name="select_tag">태그 선택</string>
@@ -323,4 +330,7 @@
     <string name="guide_import_body">받은 .musicon 파일을 탭해서 콘티곰으로 열거나, 설정 → 데이터 가져오기에서 파일을 선택하세요.\n같은 이름이 있어도 덮어쓰지 않고 (1), (2) 처럼 번호를 붙여 새로 추가됩니다.\n곡을 가져오면 곡 목록으로, 콘티를 가져오면 콘티 목록으로 이동합니다.</string>
     <string name="guide_pdf_title">PDF로 내보내기</string>
     <string name="guide_pdf_body">콘티 상세에서 ⋯ 메뉴 → PDF 내보내기를 누르면 악보가 포함된 PDF가 만들어집니다.\n설정 → PDF 내보내기 설정에서 레이아웃(세로/가로)과 글자 크기를 조절할 수 있어요.</string>
+    <!-- 태블릿 2-pane 상세 안내 -->
+    <string name="select_a_song">곡을 선택하세요</string>
+    <string name="select_a_setlist">콘티를 선택하세요</string>
 </resources>

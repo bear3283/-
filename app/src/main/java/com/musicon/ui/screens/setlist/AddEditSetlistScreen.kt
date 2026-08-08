@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -16,6 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,6 +28,9 @@ import com.musicon.domain.model.Setlist
 import com.musicon.domain.model.SetlistItem
 import com.musicon.ui.components.SetlistItemCard
 import com.musicon.ui.components.SongCard
+import com.musicon.ui.components.dragHandle
+import com.musicon.ui.components.draggableItem
+import com.musicon.ui.components.rememberDragDropListState
 import com.musicon.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.*
@@ -49,6 +56,8 @@ fun AddEditSetlistScreen(
     val isEditMode = setlistId != null
     val detailUiState by viewModel.detailUiState.collectAsState()
     val addSongUiState by viewModel.addSongUiState.collectAsState()
+    val customizationViewModel: com.musicon.ui.screens.settings.SectionCustomizationViewModel = hiltViewModel()
+    val customizations by customizationViewModel.customizations.collectAsState()
     val dateFormat = SimpleDateFormat("yyyy.MM.dd", Locale.getDefault())
 
     // Load existing setlist data and available songs
@@ -60,13 +69,44 @@ fun AddEditSetlistScreen(
     }
 
     // Update fields when setlist is loaded
-    LaunchedEffect(detailUiState.setlist) {
+    // 콘티 객체가 아니라 ID가 바뀔 때만 채운다. 곡 순서를 바꿀 때마다 setlist가 새로
+    // 만들어지는데, 그때마다 다시 채우면 입력 중이던 제목·메모가 저장값으로 되돌아간다.
+    LaunchedEffect(detailUiState.setlist?.id) {
         detailUiState.setlist?.let { setlist ->
             title = setlist.title
             notes = setlist.notes ?: ""
             performanceDate = setlist.performanceDate
         }
     }
+
+    val moveUpLabel = stringResource(R.string.move_up_item)
+    val moveDownLabel = stringResource(R.string.move_down_item)
+
+    // 곡 순서 드래그 상태. 목록에 제목·날짜·메모 같은 고정 항목이 섞여 있으므로
+    // 곡 항목(key가 UUID인 것)만 끌 수 있게 한다.
+    val listState = rememberLazyListState()
+    val dragDropState = rememberDragDropListState(
+        listState = listState,
+        isDraggable = { it is UUID },
+        onDragEnd = { if (isEditMode) viewModel.commitItemOrder() },
+        onMove = { fromKey, toKey ->
+            if (isEditMode) {
+                val items = viewModel.detailUiState.value.setlist?.items
+                    ?.sortedBy { it.order }.orEmpty()
+                val from = items.indexOfFirst { it.id == fromKey }
+                val to = items.indexOfFirst { it.id == toKey }
+                if (from >= 0 && to >= 0) viewModel.moveItemLocal(from, to)
+            } else {
+                val list = newSetlistSongs.toMutableList()
+                val from = list.indexOfFirst { it == fromKey }
+                val to = list.indexOfFirst { it == toKey }
+                if (from >= 0 && to >= 0) {
+                    list.add(to, list.removeAt(from))
+                    newSetlistSongs = list
+                }
+            }
+        }
+    )
 
     fun validateAndSave() {
         titleError = null
@@ -91,7 +131,12 @@ fun AddEditSetlistScreen(
             )
 
             if (newSetlistSongs.isNotEmpty()) {
-                val selectedSongs = addSongUiState.availableSongs.filter { it.id in newSetlistSongs }
+                // newSetlistSongs가 화면에 보이는 순서다.
+                // availableSongs.filter를 쓰면 곡 목록의 원래 순서(최신순)로 저장돼
+                // 사용자가 끌어서 맞춘 순서가 통째로 무시된다.
+                val selectedSongs = newSetlistSongs.mapNotNull { id ->
+                    addSongUiState.availableSongs.find { it.id == id }
+                }
                 val items = selectedSongs.mapIndexed { index, song ->
                     SetlistItem.fromSong(
                         song = song,
@@ -124,7 +169,10 @@ fun AddEditSetlistScreen(
                 return
             }
 
-            val selectedSongs = addSongUiState.availableSongs.filter { it.id in selectedSongIds }
+            // 고른 순서대로 붙인다(selectedSongIds가 선택 순서를 담고 있다)
+            val selectedSongs = selectedSongIds.mapNotNull { id ->
+                addSongUiState.availableSongs.find { it.id == id }
+            }
 
             if (selectedSongs.isEmpty()) {
                 Toast.makeText(context, context.getString(R.string.selected_song_not_found), Toast.LENGTH_SHORT).show()
@@ -179,6 +227,7 @@ fun AddEditSetlistScreen(
         }
     ) { paddingValues ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
@@ -315,7 +364,7 @@ fun AddEditSetlistScreen(
                         }
                     }
                 } else {
-                    // Songs List with reordering
+                    // Songs List — 손잡이를 끌어서 순서 변경
                     itemsIndexed(
                         items = sortedItems,
                         key = { _, item -> item.id }
@@ -323,6 +372,7 @@ fun AddEditSetlistScreen(
                         SetlistItemCard(
                             item = item,
                             index = index,
+                            customizations = customizations,
                             onMoveUp = if (index > 0) {
                                 { viewModel.moveItem(index, index - 1) }
                             } else null,
@@ -332,8 +382,9 @@ fun AddEditSetlistScreen(
                             onDelete = {
                                 viewModel.removeSongFromSetlist(item.id)
                             },
+                            dragHandleModifier = Modifier.dragHandle(dragDropState, item.id),
                             showSections = false,  // 편집 화면에서는 섹션 숨김
-                            modifier = Modifier.animateItemPlacement()
+                            modifier = draggableItem(dragDropState, item.id)
                         )
                     }
                 }
@@ -378,8 +429,28 @@ fun AddEditSetlistScreen(
                         items = selectedSongs,
                         key = { _, song -> song.id }
                     ) { index, song ->
+                        // 순서 바꾸기 접근성 동작(TalkBack) — 화면에는 손잡이만 보인다
+                        fun moveTo(target: Int) {
+                            if (target !in newSetlistSongs.indices) return
+                            val list = newSetlistSongs.toMutableList()
+                            list.add(target, list.removeAt(index))
+                            newSetlistSongs = list
+                        }
+
                         Card(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(draggableItem(dragDropState, song.id))
+                                .semantics {
+                                    customActions = buildList {
+                                        if (index > 0) add(
+                                            CustomAccessibilityAction(moveUpLabel) { moveTo(index - 1); true }
+                                        )
+                                        if (index < selectedSongs.size - 1) add(
+                                            CustomAccessibilityAction(moveDownLabel) { moveTo(index + 1); true }
+                                        )
+                                    }
+                                }
                         ) {
                             Row(
                                 modifier = Modifier
@@ -415,44 +486,6 @@ fun AddEditSetlistScreen(
                                     }
                                 }
 
-                                // Move up button
-                                IconButton(
-                                    onClick = {
-                                        if (index > 0) {
-                                            val list = newSetlistSongs.toMutableList()
-                                            val temp = list[index]
-                                            list[index] = list[index - 1]
-                                            list[index - 1] = temp
-                                            newSetlistSongs = list
-                                        }
-                                    },
-                                    enabled = index > 0
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ArrowUpward,
-                                        contentDescription = stringResource(R.string.move_up)
-                                    )
-                                }
-
-                                // Move down button
-                                IconButton(
-                                    onClick = {
-                                        if (index < selectedSongs.size - 1) {
-                                            val list = newSetlistSongs.toMutableList()
-                                            val temp = list[index]
-                                            list[index] = list[index + 1]
-                                            list[index + 1] = temp
-                                            newSetlistSongs = list
-                                        }
-                                    },
-                                    enabled = index < selectedSongs.size - 1
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ArrowDownward,
-                                        contentDescription = stringResource(R.string.move_down)
-                                    )
-                                }
-
                                 // Delete button
                                 IconButton(
                                     onClick = {
@@ -463,6 +496,20 @@ fun AddEditSetlistScreen(
                                         imageVector = Icons.Default.Delete,
                                         contentDescription = stringResource(R.string.action_delete),
                                         tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
+
+                                // Drag handle — 끌어서 순서 변경
+                                Box(
+                                    modifier = Modifier
+                                        .dragHandle(dragDropState, song.id)
+                                        .size(44.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.DragHandle,
+                                        contentDescription = stringResource(R.string.drag_to_reorder),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }

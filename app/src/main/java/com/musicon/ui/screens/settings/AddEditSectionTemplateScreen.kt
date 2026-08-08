@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.musicon.R
+import com.musicon.util.builtInMap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -161,7 +162,7 @@ fun AddEditSectionTemplateScreen(
                     ) {
                         items(SectionType.values().size) { index ->
                             val type = SectionType.values()[index]
-                            val customizationMap = detailUiState.customizations.associateBy { it.type }
+                            val customizationMap = detailUiState.customizations.builtInMap()
                             val customization = customizationMap[type]
                             val buttonText = customization?.buttonText ?: type.code
                             val sectionColor = customization?.color ?: type.color
@@ -221,7 +222,7 @@ fun AddEditSectionTemplateScreen(
                     items = items,
                     key = { index, _ -> index }
                 ) { index, (type, customLabel) ->
-                    val customizationMap = detailUiState.customizations.associateBy { it.type }
+                    val customizationMap = detailUiState.customizations.builtInMap()
                     val displayName = customLabel ?: customizationMap[type]?.displayText ?: type.displayName
 
                     Card(
@@ -321,7 +322,7 @@ fun AddSectionDialog(
     var expanded by remember { mutableStateOf(false) }
 
     // 커스터마이징 맵 생성
-    val customizationMap = customizations.associateBy { it.type }
+    val customizationMap = customizations.builtInMap()
 
     AlertDialog(
         onDismissRequest = onDismiss,

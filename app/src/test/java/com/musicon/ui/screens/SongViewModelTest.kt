@@ -67,6 +67,8 @@ class SongViewModelTest {
 
         // Default mock returns for repositories
         every { tagRepository.getAllTags() } returns flowOf(emptyList())
+        // 목록을 불러올 때 곡마다 태그를 조회한다
+        every { tagRepository.getTagsForSong(any()) } returns flowOf(emptyList())
         every { folderRepository.getAllFolders() } returns flowOf(emptyList())
     }
 

@@ -6,6 +6,7 @@ import com.musicon.data.local.entity.SongEntity
 import com.musicon.data.local.entity.SongSectionEntity
 import com.musicon.domain.model.SectionType
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -61,10 +62,9 @@ class SongRepositoryTest {
             customName = null
         )
 
-        // Mock DAO responses
+        // Mock DAO responses — 목록은 곡/섹션을 각각 한 번씩만 읽는다
         coEvery { songDao.getAllSongs() } returns flowOf(listOf(songEntity))
-        coEvery { songDao.getSectionsBySongId(songId) } returns listOf(sectionEntity)
-        coEvery { songDao.getImagesBySongId(songId) } returns emptyList()
+        coEvery { songDao.observeAllSections() } returns flowOf(listOf(sectionEntity))
 
         // When: Get all songs
         val result = repository.getAllSongs().first()
@@ -79,15 +79,80 @@ class SongRepositoryTest {
     }
 
     @Test
+    fun `getAllSongs does not load sheet music images`() = runTest {
+        // Given: 악보가 있는 곡 (목록에서는 BLOB을 읽지 않아야 한다)
+        val songId = UUID.randomUUID().toString()
+        val songEntity = SongEntity(
+            id = songId,
+            title = "Test Song",
+            tempo = null,
+            key = null,
+            timeSignature = null,
+            notes = null,
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
+            createdAt = Date().time,
+            updatedAt = Date().time
+        )
+        coEvery { songDao.getAllSongs() } returns flowOf(listOf(songEntity))
+        coEvery { songDao.observeAllSections() } returns flowOf(emptyList())
+
+        // When
+        val result = repository.getAllSongs().first()
+
+        // Then: 이미지는 비어 있고, 이미지 조회 자체가 일어나지 않는다
+        assertEquals(0, result[0].sheetMusicImages.size)
+        coVerify(exactly = 0) { songDao.getImagesBySongId(any()) }
+    }
+
+    @Test
     fun `getAllSongs returns empty list when no songs exist`() = runTest {
         // Given: Empty database
         coEvery { songDao.getAllSongs() } returns flowOf(emptyList())
+        coEvery { songDao.observeAllSections() } returns flowOf(emptyList())
 
         // When: Get all songs
         val result = repository.getAllSongs().first()
 
         // Then: Return empty list
         assertEquals(0, result.size)
+    }
+
+    @Test
+    fun `getAllSongsWithImages loads images for export`() = runTest {
+        // Given: 내보내기 경로는 악보 원본까지 읽어야 한다
+        val songId = UUID.randomUUID().toString()
+        val songEntity = SongEntity(
+            id = songId,
+            title = "Test Song",
+            tempo = null,
+            key = null,
+            timeSignature = null,
+            notes = null,
+            youtubeLink = null,
+            folderId = null,
+            isFavorite = false,
+            createdAt = Date().time,
+            updatedAt = Date().time
+        )
+        coEvery { songDao.getAllSongsOnce() } returns listOf(songEntity)
+        coEvery { songDao.getSectionsBySongId(songId) } returns emptyList()
+        coEvery { songDao.getImagesBySongId(songId) } returns listOf(
+            SheetMusicImageEntity(
+                id = UUID.randomUUID().toString(),
+                songId = songId,
+                imageData = ByteArray(10),
+                order = 0
+            )
+        )
+
+        // When
+        val result = repository.getAllSongsWithImages()
+
+        // Then
+        assertEquals(1, result.size)
+        assertEquals(1, result[0].sheetMusicImages.size)
     }
 
     @Test

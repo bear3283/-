@@ -24,11 +24,13 @@ fun SectionChip(
     label: String,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
-    customization: SectionCustomization? = null
+    customization: SectionCustomization? = null,
+    color: Color? = null
 ) {
-    // Use customization if available, otherwise use defaults
-    val displayText = customization?.displayText ?: label
-    val chipColor = customization?.color ?: sectionType.color
+    // 라벨(표시 텍스트 + 번호)은 호출부에서 계산된 값을 그대로 사용하고,
+    // 커스터마이징은 색상에만 반영한다. (번호가 지워지지 않도록)
+    val displayText = label
+    val chipColor = color ?: customization?.color ?: sectionType.color
 
     Box(
         modifier = modifier
